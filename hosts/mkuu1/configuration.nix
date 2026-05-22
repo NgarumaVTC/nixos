@@ -15,6 +15,8 @@
 
   system.stateVersion = "26.05";
 
+  nix.settings.trusted-users = [ "root" "@wheel" ];
+
   # 1. Bootloader & Kernel (Hardware-Ebene)
   boot = {
     loader = {
