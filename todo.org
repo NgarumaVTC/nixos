@@ -102,6 +102,11 @@ bleiben veraltet. Lösung: systemd path-Unit die auf Änderungen in
 /boot/loader/loader.conf reagiert und dann rsync auf die anderen beiden
 ESP-Partitionen ausführt.
 
+** TODO [#B] Futro S720: Reboot funktioniert nicht
+reboot=efi/pci/bios/triple alle getestet, keiner funktioniert.
+Vermutlich BIOS-Bug. Workaround: Strom aus/ein (kein lokaler State bei Diskless).
+Für Server-Einsatz (kurt, S740) muss das gelöst werden.
+
 ** TODO [#C] UEFI/BIOS-Dualität skaliert nicht
 DHCP-Match auf hapax3 ist per-MAC (lease-bound option-set). Skaliert
 nicht für 20 TCs. Besser: DHCP Option 93 (Client Architecture) —

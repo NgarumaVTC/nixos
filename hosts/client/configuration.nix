@@ -16,7 +16,7 @@ in {
   boot.initrd.supportedFilesystems = [ "nfs" ];
   boot.initrd.systemd.contents."/etc/netconfig".source = "${pkgs.libtirpc}/etc/netconfig";
   boot.initrd.kernelModules = [ "i915" "radeon" "r8169" "nfs" "nfsv3" "lockd" "sunrpc" ];
-  boot.kernelParams = [ "panic=10" "quiet" "video=1280x1024@60" "reboot=triple" ];
+  boot.kernelParams = [ "panic=10" "quiet" "video=1280x1024@60" ];
   boot.blacklistedKernelModules = [ "tpm" "tpm_tis" "tpm_crb" ];
   hardware.cpu.intel.updateMicrocode = true;
   hardware.cpu.amd.updateMicrocode = true;
