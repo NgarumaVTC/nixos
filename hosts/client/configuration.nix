@@ -16,7 +16,7 @@ in {
   boot.initrd.supportedFilesystems = [ "nfs" ];
   boot.initrd.systemd.contents."/etc/netconfig".source = "${pkgs.libtirpc}/etc/netconfig";
   boot.initrd.kernelModules = [ "i915" "radeon" "r8169" "nfs" "nfsv3" "lockd" "sunrpc" ];
-  boot.kernelParams = [ "panic=10" "quiet" "video=1920x1080@60" ];
+  boot.kernelParams = [ "panic=10" "quiet" "video=1280x1024@60" ];
   boot.blacklistedKernelModules = [ "tpm" "tpm_tis" "tpm_crb" ];
   hardware.cpu.intel.updateMicrocode = true;
   hardware.cpu.amd.updateMicrocode = true;
@@ -62,8 +62,25 @@ in {
     enable = true;
     desktopManager.xfce.enable = true;
     xkb.layout = "de";
-    resolutions = [ { x = 1920; y = 1080; } ];
     videoDrivers = [ "modesetting" ];
+    extraConfig = ''
+      Section "Monitor"
+        Identifier "DP-1"
+        Option "PreferredMode" "1280x1024"
+      EndSection
+      Section "Monitor"
+        Identifier "DVI-I-1"
+        Option "PreferredMode" "1280x1024"
+      EndSection
+      Section "Screen"
+        Identifier "Default Screen"
+        DefaultDepth 24
+        SubSection "Display"
+          Depth 24
+          Modes "1280x1024"
+        EndSubSection
+      EndSection
+    '';
   };
 
   # --- LDAP-Auth via sssd ---
@@ -108,6 +125,9 @@ in {
     { domain = "@users"; type = "hard"; item = "nproc"; value = "16384"; }
     { domain = "@users"; type = "hard"; item = "nofile"; value = "65536"; }
   ];
+
+  # --- Swap ---
+  zramSwap.enable = true;
 
   # --- System ---
   time.timeZone = "Europe/Berlin";
