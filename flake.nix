@@ -10,6 +10,7 @@
   outputs = { self, nixpkgs, sops-nix }: {
     nixosConfigurations.mkuu1 = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
+      specialArgs = { inherit self; };
       modules = [
         sops-nix.nixosModules.sops
         ./hosts/mkuu1/hardware-configuration.nix
