@@ -15,10 +15,11 @@ in {
   boot.loader.grub.enable = false;
   boot.initrd.supportedFilesystems = [ "nfs" ];
   boot.initrd.systemd.contents."/etc/netconfig".source = "${pkgs.libtirpc}/etc/netconfig";
-  boot.initrd.kernelModules = [ "i915" "r8169" "nfs" "nfsv3" "lockd" "sunrpc" ];
-  boot.kernelParams = [ "panic=10" "quiet" ];
+  boot.initrd.kernelModules = [ "i915" "radeon" "r8169" "nfs" "nfsv3" "lockd" "sunrpc" ];
+  boot.kernelParams = [ "panic=10" "quiet" "video=1920x1080@60" ];
   boot.blacklistedKernelModules = [ "tpm" "tpm_tis" "tpm_crb" ];
   hardware.cpu.intel.updateMicrocode = true;
+  hardware.cpu.amd.updateMicrocode = true;
   hardware.enableRedistributableFirmware = true;
 
   # Netzwerk im initrd (systemd stage 1) — noetig fuer NFS-Mount vor switch_root
@@ -61,6 +62,8 @@ in {
     enable = true;
     desktopManager.xfce.enable = true;
     xkb.layout = "de";
+    resolutions = [ { x = 1920; y = 1080; } ];
+    videoDrivers = [ "modesetting" ];
   };
 
   # --- LDAP-Auth via sssd ---
