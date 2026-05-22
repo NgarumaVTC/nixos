@@ -3,7 +3,9 @@ let
   net      = import ../../common/network.nix;
   myConfig = net.nodes.web01;
 
-  clientSystem = self.nixosConfigurations.client.config.system.build.toplevel;
+  clientConfig = self.nixosConfigurations.client.config;
+  clientSystem = clientConfig.system.build.toplevel;
+  kernelParams = builtins.concatStringsSep " " clientConfig.boot.kernelParams;
 
   customIpxe = pkgs.ipxe.override {
     embedScript = pkgs.writeText "embed.ipxe" ''
@@ -15,7 +17,7 @@ let
 
   bootScript = pkgs.writeText "boot.ipxe" ''
     #!ipxe
-    kernel http://${myConfig.ip}/vmlinuz init=${clientSystem}/init ip=dhcp quiet
+    kernel http://${myConfig.ip}/vmlinuz init=${clientSystem}/init ip=dhcp ${kernelParams}
     initrd http://${myConfig.ip}/initrd
     boot
   '';
