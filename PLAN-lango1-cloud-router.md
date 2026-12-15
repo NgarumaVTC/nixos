@@ -1,0 +1,266 @@
+# Plan: lango1 (Cloud-Router) + mkuu2 (Arbeitspferd im Homelab)
+
+*lango = Tor, Pforte (Swahili)*
+
+## Kontext
+
+Die Schule hängt hinter Airtel-LTE mit CGNAT und hat keine öffentliche
+IP. NgarumaVTC braucht einen eigenen festen Punkt im Internet. Vorbild ist
+`pub` (homelab: FreeBSD, pf, WG-Hub, `rdr` an kurt ohne Source-NAT).
+
+Aufteilung (Entscheidung 2026-12-15, nachdem die CX23 ausverkauft war):
+
+- **lango1**: Hetzner CPX02, reiner Router. WG-Hub, Firewall,
+  Portweiterleitung. Er hält praktisch keine Daten und lässt sich jederzeit
+  aus dem Flake neu aufsetzen.
+- **mkuu2**: Arbeitspferd im Homelab. Läuft Webserver, Mail und ntfy.
+  Das Homelab ist zuverlässig, Platz und Rechenleistung sind dort billig.
+  Hardware: der bisherige **schoenfinkel** (Fujitsu Futro S740, Celeron
+  J4105, 16 GiB RAM, 1× Transcend MTS430S 512 GB SATA-M.2, ~6–10 W). Er wird aus dem
+  homelab-Flake gelöst, in mkuu2 umbenannt und komplett aus diesem Flake
+  neu installiert.
+- **mkuu1** (Schule): sobald live, übernimmt er die schulinternen Dienste.
+  Was dann auf mkuu2 bleibt, wird später entschieden.
+
+Bisher war geplant, ngarumavtc.org vorerst per Reverse Proxy über `pub`
+laufen zu lassen (homelab/todo.org, Abschnitt „Kontext“). Dieser Plan
+ersetzt das.
+
+## Entscheidungen
+
+| Thema           | Entscheidung                                                       |
+|-----------------|--------------------------------------------------------------------|
+| Flake           | `NgarumaVTC/nixos`, Hosts `hosts/lango1/` und `hosts/mkuu2/`       |
+| lango1          | Hetzner CPX02 (1 vCPU AMD, 1 GB RAM, 20 GB), x86_64, 4,99 €/Mon    |
+| Dateisystem     | ZFS per disko auf beiden; lango1 mit ARC ≤ 128 MiB + zram          |
+| mkuu2           | schoenfinkel (Futro S740), physisch, eigener Host                  |
+| VPN-Topologie   | lango1 ist eigener Hub, keine Kopplung an pub                      |
+| Homelab-Anbindung | mkuu2 wählt sich *selbst* bei lango1 ein, wapac wird nicht angefasst |
+| DNS             | Hetzner DNS (Zone existiert, NS = hydrogen/oxygen/helium)          |
+| TLS             | Wildcard `*.ngarumavtc.org` per ACME DNS-01 auf mkuu2              |
+| Mail            | simple-nixos-mailserver auf mkuu2, Ein- und Ausgang über lango1    |
+| SSH lango1      | Erst öffentlich (Key), nach WG-Verifikation nur auf WG-IP          |
+| Notzugang       | Hetzner-Konsole mit root-Passwort (Hash aus sops)                  |
+
+**Warum mkuu2 direkt WG spricht statt über wapac:** Bei DNAT ohne
+Source-NAT muss die Antwort denselben Weg zurücknehmen. Das gilt auch für
+ausgehende Mail, die von der lango1-IP kommen muss (PTR, SPF). Mit einer
+eigenen WG-Default-Route auf mkuu2 ist das symmetrisch. Es braucht kein
+Policy-Routing auf RouterOS und keine Änderung am Homelab-Router. Das
+direkt angeschlossene LAN (172.19.10.0/24) bleibt trotzdem erreichbar.
+
+## Adressplan (Ergänzung in `common/network.nix`)
+
+WG-Netz innerhalb von 172.20.0.0/16. Es überschneidet sich nicht mit dem
+Homelab (172.19.0.0/16, 10.200.200.0/24).
+
+| Knoten          | WG-IP           | AllowedIPs auf lango1                           |
+|-----------------|-----------------|-------------------------------------------------|
+| lango1 (Hub)    | 172.20.200.1    | –                                               |
+| hapax3 (Schule) | 172.20.200.2    | 172.20.200.2, 172.20.0.0/24, .89.0/24, .90.0/24 |
+| mkuu2 (Homelab) | 172.20.200.3    | 172.20.200.3/32                                 |
+| Admin-Laptop    | 172.20.200.100+ | eigene /32                                      |
+| Admin-Handy     | 172.20.200.110+ | eigene /32                                      |
+
+Auf mkuu2: Peer lango1 mit `AllowedIPs = 0.0.0.0/0` (wg-quick, Table auto).
+
+Die Public Keys stehen im Klartext in `network.nix`, die Private Keys in
+sops.
+
+## lango1: Routerfunktion
+
+**DNAT ohne SNAT** (nftables), wie pub → kurt:
+
+| Port(s)                 | Ziel                 |
+|-------------------------|----------------------|
+| 80, 443                 | mkuu2 172.20.200.3   |
+| 25, 465, 587, 993       | mkuu2 172.20.200.3   |
+| 51820/udp               | lango1 selbst (WG)   |
+| 22                      | lango1, nur Phase 1  |
+
+mkuu2 sieht die echten Client-IPs. Damit greifen die nginx-Allowlist und
+rspamd/postscreen.
+
+**Forwarding-Policy** (default drop):
+- Internet → mkuu2 nur für die DNAT-Ports
+- Admin-Peers → alles (Schul-LANs, mkuu2, Internet per Masquerade für
+  Full-Tunnel)
+- mkuu2 → Internet (Masquerade auf die lango1-IP, für ausgehende Mail und
+  Updates), → Schul-LANs nur gezielt (z. B. Backup-Pull von mkuu1, später)
+- hapax3/Schul-LANs → mkuu2 (Web, Mail, ntfy), sonst nichts
+- `scrub`/MSS-Clamping auf wg0 (Lehre von pub: max-mss 1360)
+
+**Heartbeat** (systemd-Timer auf lango1): Ist der letzte WG-Handshake von
+hapax3 bzw. mkuu2 älter als 15 min, geht eine Meldung an ntfy. Fällt
+mkuu2 selbst aus, kann ntfy nichts zustellen. Dafür gibt es die
+Außenüberwachung durch kurt (siehe unten).
+
+**Ressourcen**: ZFS-ARC auf 128 MiB begrenzt, zram-Swap,
+`nix.gc` aggressiv (20 GB Platte). Gebaut wird nur lokal und dann gepusht
+(`--target-host`), auf lango1 wird nie gebaut.
+
+## mkuu2: Dienste
+
+### Web
+nginx mit dem Lockdown-Muster von kurt
+(`homelab/nixos/hosts/kurt/nginx-lockdown.nix`): Catch-all
+`default_server`, Listen `publicVhosts` / `internalVhosts`, Assertion.
+
+| vhost                         | Liste    | Inhalt                                    |
+|-------------------------------|----------|-------------------------------------------|
+| `ngarumavtc.org`              | public   | Redirect auf www                          |
+| `www.ngarumavtc.org`          | public   | Statische Schulwebseite                   |
+| `intern.ngarumavtc.org`       | internal | Intranet/Doku, Allowlist 172.20.0.0/16    |
+| `mail.ngarumavtc.org`         | public   | ACME/Autoconfig, keine Webmail            |
+| `ntfy.ngarumavtc.org`         | public   | ntfy (deny-all default, Tokens)           |
+
+Öffentliche Namen zeigen per A/AAAA auf lango1. `intern` zeigt per A auf
+**172.20.200.3**. Wer im VPN ist, erreicht ihn, alle anderen gar nicht.
+Die Startseite liegt deklarativ in `hosts/mkuu2/www/`, größere Inhalte
+kommen per rsync (Muster `www-publish`).
+
+**IPv6**: lango1 hat ein öffentliches /64. Da das WG-Netz IPv4-only ist
+(KaziLab-KISS), bekommt nur lango1 selbst ein AAAA, und auch nur für den
+Namen `lango1`. Die Dienstnamen bleiben vorerst IPv4-only. Später ist
+eventuell ein IPv6-DNAT möglich.
+
+### Mail
+simple-nixos-mailserver (Postfix, Dovecot, rspamd), passend zum
+nixpkgs-Zweig.
+
+- Konten deklarativ, Passwort-Hashes aus sops; später LDAP gegen lldap
+- MX `mail.ngarumavtc.org` → lango1; SPF `ip4:<lango1-IP>`; DKIM;
+  DMARC `p=quarantine`; später MTA-STS
+- PTR für die lango1-IPv4 → `mail.ngarumavtc.org` (Hetzner-Konsole)
+- Postfix-`myhostname` = `mail.ngarumavtc.org`, HELO passt zum PTR
+- **Hetzner-Sperre**: ausgehend 25/465 ist bei neuen Cloud-Servern
+  gesperrt. Weil die Mail über lango1 rausgeht, trifft die Sperre auch
+  mkuu2. Freischaltung per Support-Antrag nach der ersten bezahlten
+  Rechnung. Bis dahin funktioniert nur der Empfang.
+
+### ntfy
+Tokens für Publisher (lango1, mkuu1, hapax3-Skript) und den Subscriber
+(Axel) in sops.
+
+## Backup
+
+- **lango1**: hält keine Daten. sanoid nur für Rollback (wenige
+  Snapshots). Wiederherstellung = neu installieren aus dem Flake + sops.
+- **mkuu2**: Single-Disk, also ist das Backup Pflicht und nicht nur
+  Kür. sanoid lokal, Pull per zrepl auf kaprekar (wie bei kurt). Wichtig
+  sind Mail (`/var/vmail`, DKIM-Keys), ntfy-DB, ACME-Account und
+  Web-Inhalte. Datasets entsprechend schneiden (`zroot/vmail`,
+  `zroot/srv`, `zroot/var`).
+
+## Außenüberwachung
+
+kurt prüft per Timer `https://www.ngarumavtc.org` (über das Internet, also
+über lango1) und den Mailport 25. Alarm geht über die homelab-Mail, nicht
+über ntfy, weil ntfy selbst ausfallen kann.
+
+## Disk-Layout lango1 (`hosts/lango1/disko.nix`)
+
+Hetzner Cloud x86 bootet per Legacy-BIOS (SeaBIOS) → GRUB.
+
+| Partition | Größe | Typ         | Inhalt                     |
+|-----------|-------|-------------|----------------------------|
+| sda1      | 1M    | EF02        | BIOS boot (GRUB)           |
+| sda2      | 512M  | ext4        | `/boot`                    |
+| sda3      | Rest  | ZFS `zroot` | `root`, `nix`, `reserved`  |
+
+`zroot/reserved` 1G gegen Vollaufen. `networking.hostId` fest setzen.
+
+## Phasen
+
+### Phase 0: Vorbereitung (ohne Server)
+- [ ] Hetzner: Projekt „NgarumaVTC“ anlegen (getrennt von pub), SSH-Key
+- [ ] Hetzner DNS: API-Token für die Zone ngarumavtc.org → sops
+- [ ] `flake.nix`: Input `disko`, `nixosConfigurations.lango1` (+ `mkuu2`)
+- [ ] `common/network.nix`: lango1, mkuu2, `wg`-Block
+- [ ] Host-SSH-Keys für lango1 und mkuu2 lokal erzeugen → `ssh-to-age` →
+      `.sops.yaml` (eigene Rules: `secrets/lango1.yaml`,
+      `secrets/mkuu2.yaml`, jeweils ramge + Host)
+- [ ] `hosts/lango1/`: `configuration.nix`, `disko.nix`, qemu-guest-Profil
+- [ ] lango1 baut lokal
+
+### Phase 1: lango1 anlegen und installieren
+- [ ] CPX02 bestellen: x86, Primary IPv4 + IPv6; prüfen, dass der Standort
+      20 TB Traffic hat (Falkenstein/Nürnberg) und nicht 0,5 TB
+- [ ] `nixos-anywhere --flake .#lango1 --extra-files <host-key-dir> root@<IP>`
+- [ ] **Plan B** bei 1 GB RAM (kexec kann knapp werden): NixOS-ISO über die
+      Hetzner-Konsole einhängen, `disko` + `nixos-install --flake` von Hand
+- [ ] Hetzner-Konsole testen: Login als root mit Passwort
+- [ ] `rebuild-lango1.sh` analog zu `rebuild.sh`
+- [ ] DNS: `lango1.ngarumavtc.org` A/AAAA
+
+### Phase 2: WireGuard-Hub
+- [ ] wg0 auf lango1, Peers aus `network.nix`
+- [ ] Admin-Laptop als ersten Peer verbinden, ping 172.20.200.1
+- [ ] sshd nur noch auf 172.20.200.1, Port 22 in der Hetzner-Firewall
+      schließen. Vorher die Konsole testen.
+- [ ] Hetzner Cloud Firewall als zweite Schicht: 25, 80, 443, 465, 587,
+      993, 51820/udp, ICMP
+- [ ] hapax3-Peer vorbereiten (KaziLab/implementation.org §1.6), aktiv
+      erst mit dem Router in der Schule
+
+### Phase 3: mkuu2 (ex schoenfinkel) aufsetzen
+- [x] RAM geprüft (2026-12-15): 16 GiB (1× DDR4-2133 in A1_DIMM0), 4 Kerne,
+      sda = TS512GMTS430S 476,9 GiB
+- [ ] Reboot-Test (der Futro-S720-Reboot-Bug darf hier nicht auftreten;
+      schoenfinkel hat am 2026-06-19 sauber rebootet)
+- [ ] BIOS: nach Stromausfall automatisch einschalten (AC Power Recovery)
+- [ ] homelab-Flake: `hosts/schoenfinkel` entfernen, Secrets
+      `secrets/schoenfinkel.yaml` und den sops-Key austragen; den
+      keyfreq-Shipper prüfen; `ansible/inventory.yml` und bestand.org
+      anpassen
+- [ ] Netz: vom hex (ether3, nur tagged) direkt an Cudy P3 (frei),
+      VLAN10; DHCP-Reservation auf wapac (Name mkuu2)
+- [ ] NixOS + ZFS per disko (Single-Disk, GPT-Labels nach Serial-Schema
+      `H607820010_p1_esp`, `_p2_zfs`), WG-Client mit Default-Route über
+      lango1
+- [ ] Prüfen: `curl ifconfig.me` auf mkuu2 zeigt die lango1-IP, SSH aus
+      dem Homelab-LAN geht weiter
+- [ ] DNAT 80/443 auf lango1 aktivieren
+
+### Phase 4: Web + TLS auf mkuu2
+- [ ] ACME DNS-01 Wildcard `*.ngarumavtc.org` + Apex
+- [ ] nginx mit Lockdown-Modul, www + intern
+- [ ] Außentest über das Mobilnetz (Lehre aus pub: nicht aus dem LAN
+      testen)
+
+### Phase 5: Mail auf mkuu2
+- [ ] Antrag auf Freischaltung von Port 25/465 bei Hetzner (sobald möglich)
+- [ ] PTR lango1-IPv4 → `mail.ngarumavtc.org`
+- [ ] DNAT 25/465/587/993 aktivieren
+- [ ] simple-nixos-mailserver, erste Konten, Postmaster-/Abuse-Aliase
+- [ ] MX/SPF/DKIM/DMARC; Test mit mail-tester.com und an Gmail/Outlook
+
+### Phase 6: Monitoring und Backup
+- [ ] ntfy auf mkuu2, Tokens in sops
+- [ ] Heartbeat-Timer auf lango1 (hapax3, mkuu2) → ntfy
+- [ ] Außenüberwachung durch kurt
+- [ ] sanoid/syncoid mkuu2 → kaprekar
+
+### Phase 7: Dokumentation
+- [ ] KaziLab/architecture.org + README-Diagramm: lango1/mkuu2 statt
+      „VPS/home server in Germany“
+- [ ] KaziLab/network.org: WG-Netz 172.20.200.0/24
+- [ ] homelab/todo.org: „ngarumavtc.org via pub“ ersetzen,
+      „schoenfinkel → Terminal“ streichen
+- [ ] Zugangsdaten ins Handover-Inventar (KaziLab/todo.org → handover.org)
+
+## Offene Punkte
+
+- **Bonus: Standby für mkuu1.** mkuu2 ist dieselbe Geräteklasse wie die
+  Thin Clients und komplett im NgarumaVTC-Flake. Er könnte später nach
+  Tansania reisen und dort als billiger Standby dienen
+  (nixos/todo.org, „Single Point of Failure“). Dann muss vorher etwas
+  anderes seine Dienste übernehmen.
+- **nixpkgs-Zweig**: Das Flake läuft auf `nixos-unstable`. Für einen
+  öffentlich erreichbaren Mailserver wäre `nixos-26.05` (+ SNM-Branch)
+  ruhiger.
+- **Übergabe**: mkuu2 steht in deinem Homelab. Bei einer Übergabe zieht
+  die Kiste einfach mit um: Sie wählt sich überall per WG bei lango1 ein,
+  ein Standortwechsel ändert nichts an der Konfiguration.
+- **Webmail** (Roundcube) für Lehrkräfte: auf mkuu2 jetzt problemlos
+  möglich, falls gewünscht.
