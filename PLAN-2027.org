@@ -27,8 +27,9 @@ fertig sein muss.
 | Software                       | lldap, sssd, Netboot-Client, mgmt1, students-Container: funktioniert im Labor |
 
 ** Was unsicher ist
-- Finanzierung von mkuu1 (endgültig) und dem Großteil der BOM, auch der
-  Zeitpunkt (2027 oder später).
+- Der *Zeitpunkt* der Anschaffung. Die Finanzierung von mkuu1 steht dem
+  Grunde nach (Stand 2026-12-17), offen ist nur der Cashflow. Für den
+  Rest der BOM (Netz, Arbeitsplätze) ist die Finanzierung noch offen.
 - Ob die Bestandsrechner der Schule (HP ProDesk/EliteDesk, 2010–2015,
   2 GB RAM) überhaupt per PXE mit NixOS laufen, ist *nicht getestet*.
   Getestet wurde nur auf Futros.
@@ -39,7 +40,9 @@ fünf Wochen, davon zwei Feiertagswochen.
 
 * Leitgedanke
 
-Solange der Server nicht finanziert ist, hat Vorrang, was sich *unabhängig
+Der Server ist finanziert, aber erst sinnvoll zu kaufen, wenn die
+Dimensionierung (E4) und die Bedingungen vor Ort (Strom, Netz,
+Ansprechperson) geklärt sind. Bis dahin hat Vorrang, was sich *unabhängig
 davon* lohnt:
 
 1. *Die offenen Sicherheits- und Datenschutzlücken schließen.* Sie sind
@@ -49,13 +52,30 @@ davon* lohnt:
 3. *Die Reise als Erkundung und Test nutzen.* Die größten technischen
    Unsicherheiten (Strom, Netz, Bestandsrechner, Leitungsweg zum Neubau)
    lassen sich nur vor Ort klären.
-4. *Die BOM so überarbeiten, dass sie als Grundlage für Förderanträge
-   taugt.* Belastbare Zahlen statt Platzhalter, ehrliche Varianten.
+4. *Die BOM überarbeiten:* belastbare, aktuelle Preise; die Server-Teile
+   als Einkaufsliste, der Rest als Grundlage für Förderanträge.
 
-Der eigentliche Serveraufbau ist eine eigene, spätere Phase, die erst die
-Finanzierung auslöst.
+Der Serveraufbau ist eine eigene Phase. Auslöser ist nicht mehr die
+Finanzierung, sondern die Entscheidung E4 nach der Reise (siehe E6).
 
 * Anstehende Entscheidungen
+
+** TODO [#A] E6: Wann wird der Server gekauft, und reist er schon im Januar mit?
+Empfehlung: *Nicht im Januar mitnehmen, sondern nach der Reise kaufen.*
+- E4 (Dimensionierung) hängt am Test der Bestandsrechner vor Ort. Wer
+  vorher kauft, kauft womöglich den 5950X für RDP-Desktops, die keiner
+  braucht, oder zu wenig RAM für die Clients.
+- Gehäuse und USV werden ohnehin in Moshi gekauft; Angebote gibt es erst
+  vor Ort.
+- Fünf Wochen über die Feiertage reichen knapp für Lieferung, Aufbau und
+  Burn-in, aber nicht für Puffer.
+- Ein Server ohne Ansprechperson vor Ort und ohne USV ist ein Risiko,
+  kein Fortschritt.
+Gegenargument: Ist die nächste Reise weit weg, kostet das Warten ein
+Jahr. Dann lohnt es, *Teile zu kaufen, die nicht von E4 abhängen*, und
+sie im Januar schon mitzunehmen oder einzulagern. Das verteilt zugleich
+den Cashflow: Daten-SSDs, X710 + DAC, Backup-Platten, Noctua-Lüfter,
+Netzteil. Board, CPU und RAM erst nach E4.
 
 ** TODO [#A] E1: Bleibt das Repo öffentlich?
 Empfehlung: *Ja, öffentlich bleiben*, aber nach dem Prinzip
@@ -292,13 +312,14 @@ umgebaut, bevor der Server da ist.
 ** Phase 4 — nach der Rückkehr (März–Juni 2027)
 *** TODO [#A] Erkenntnisse in KaziLab einarbeiten (=network.org=, =hardware.org=, =background.org=)
 *** TODO [#A] BOM finalisieren, in zwei oder drei Ausbaustufen (siehe Hardware-Review)
-*** TODO [#A] Förderantrag/Spendenaufruf mit der finalen BOM
+*** TODO [#A] E4 entscheiden, Server-Teile bestellen (Cashflow: in Tranchen möglich)
+*** TODO [#B] Förderantrag/Spendenaufruf für die nicht finanzierten Stufen (Netz, Arbeitsplätze)
 *** TODO [#B] Run-Side-Doku (=operations.org=, =runbook.org=, =onsite.org=)
 Steht in KaziLab/todo.org; jetzt mit echten Ansprechpersonen und
 Erfahrungen von vor Ort.
 *** TODO [#B] Mail auf mkuu2 (lango1-Plan Phase 5)
 
-** Phase 5 — sobald finanziert: Serveraufbau
+** Phase 5 — nach E4: Serveraufbau (finanziert)
 *** TODO Hardware beschaffen, in Kappeln aufbauen, Burn-in (memtest, =zpool scrub=, Lasttest)
 *** TODO mkuu1 per disko neu installieren, alle VM-Tests grün
 *** TODO Transport (Handgepäck/Koffer; ohne Akkus) und Aufbau vor Ort
@@ -342,11 +363,11 @@ Erfahrungen von vor Ort.
 | Thin Clients         | BOM/README nennen HP ProDesk/Dell OptiPlex, die Konfiguration ist auf Futro S720/S740 abgestimmt. Mit dem Test vor Ort klären, welche Hardware wirklich läuft. |
 
 ** Vorschlag: Ausbaustufen statt einer Gesamtsumme
-Das macht Förderanträge einfacher und erlaubt einen Start mit kleinem
-Budget.
+Stufe 2 ist finanziert. Die Stufen erlauben, den Cashflow zu verteilen,
+und die übrigen Stufen gezielt bei Spendern einzuwerben.
 1. *Netz und Fernzugang:* hapax3 (vorhanden), Switch, Glasfaser + SFP,
    Steckdosenleisten, Kabel. Nutzen sofort, auch ohne Server.
-2. *Server Kern:* Board, CPU, RAM, Netzteil, Gehäuse, USV,
+2. *Server Kern (finanziert):* Board, CPU, RAM, Netzteil, Gehäuse, USV,
    Daten-SSDs (Systemplatten vorhanden), Backup-Platten.
 3. *Arbeitsplätze:* RAM-Aufrüstung, Tastaturen, Mäuse, DP-HDMI-Kabel,
    USB-Hub.
@@ -372,7 +393,7 @@ Im Detail sind sie in Phase 0 und 1b eingeplant.
 | Risiko                                              | Gegenmaßnahme                                                   |
 |-----------------------------------------------------+-----------------------------------------------------------------|
 | Bus-Faktor 1 (Axel)                                 | handover.org; zweite Person mit sops-Schlüssel und GitHub-Owner |
-| Finanzierung bleibt aus                             | Ausbaustufen; Stufe 1 nützt allein                               |
+| Netz/Arbeitsplätze bleiben unfinanziert             | Ausbaustufen; Server nützt mit den vorhandenen Rechnern          |
 | Bestandsrechner taugen nicht für Netboot            | Test vor Ort (E2) vor jedem Kauf                                 |
 | Ein Pilot vor Ort verwaist nach der Abreise         | Kein Pilot ohne Ansprechperson und USV (E2)                      |
 | Echte Daten rutschen später in öffentliche Repos    | =.gitignore=, Leitplanken, Einwilligungen vor dem ersten Foto    |
