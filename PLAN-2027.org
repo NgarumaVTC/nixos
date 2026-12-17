@@ -27,55 +27,81 @@ fertig sein muss.
 | Software                       | lldap, sssd, Netboot-Client, mgmt1, students-Container: funktioniert im Labor |
 
 ** Was unsicher ist
-- Der *Zeitpunkt* der Anschaffung. Die Finanzierung von mkuu1 steht dem
-  Grunde nach (Stand 2026-12-17), offen ist nur der Cashflow. Für den
-  Rest der BOM (Netz, Arbeitsplätze) ist die Finanzierung noch offen.
+- Die Finanzierung von mkuu1 steht dem Grunde nach (Stand 2026-12-17),
+  offen ist nur der Cashflow. Für den Rest der BOM (Glasfaser/Neubau,
+  Arbeitsplätze) ist sie noch offen.
 - Ob die Bestandsrechner der Schule (HP ProDesk/EliteDesk, 2010–2015,
-  2 GB RAM) überhaupt per PXE mit NixOS laufen, ist *nicht getestet*.
-  Getestet wurde nur auf Futros.
+  2 GB RAM) per PXE mit NixOS laufen und ob sie lokale Anwendungen
+  tragen, ist *nicht getestet*. Getestet wurde nur auf Futros. Mit der
+  RDP-fähigen Auslegung des Servers (E4) ist das kein Ausschlussgrund
+  mehr.
+- Ob es vor Ort eine Ansprechperson für die Technik gibt.
 
 ** Fester Termin
 Reise Ende Januar 2027, drei Wochen vor Ort. Bis dahin bleiben rund
-fünf Wochen, davon zwei Feiertagswochen.
+fünf Wochen, davon zwei Feiertagswochen. Die nächste Reise ist erst im
+Januar 2028.
 
 * Leitgedanke
 
-Der Server ist finanziert, aber erst sinnvoll zu kaufen, wenn die
-Dimensionierung (E4) und die Bedingungen vor Ort (Strom, Netz,
-Ansprechperson) geklärt sind. Bis dahin hat Vorrang, was sich *unabhängig
-davon* lohnt:
+Die nächste Reise nach der im Januar ist erst ein Jahr später
+(Januar 2028). Wer den Server jetzt nicht mitnimmt, verliert ein ganzes
+Jahr. Die Januarreise wird deshalb zur *Installationsreise*: Der Server
+wird jetzt gekauft, in Kappeln aufgebaut und getestet und reist als
+Einzelteile mit. Gehäuse und USV kommen aus Moshi.
 
-1. *Die offenen Sicherheits- und Datenschutzlücken schließen.* Sie sind
-   öffentlich und bestehen jeden Tag weiter.
-2. *Einen festen Punkt im Internet schaffen* (lango1, Domain, WireGuard). Er
-   wird für Fernwartung, Mail und Präsenz gebraucht, mit oder ohne Server.
-3. *Die Reise als Erkundung und Test nutzen.* Die größten technischen
-   Unsicherheiten (Strom, Netz, Bestandsrechner, Leitungsweg zum Neubau)
-   lassen sich nur vor Ort klären.
-4. *Die BOM überarbeiten:* belastbare, aktuelle Preise; die Server-Teile
-   als Einkaufsliste, der Rest als Grundlage für Förderanträge.
+Daraus folgen die Prioritäten bis zum Abflug:
 
-Der Serveraufbau ist eine eigene Phase. Auslöser ist nicht mehr die
-Finanzierung, sondern die Entscheidung E4 nach der Reise (siehe E6).
+1. *Server bestellen, aufbauen, Burn-in.* Das ist der kritische Pfad,
+   und er läuft über die Feiertage.
+2. *Die Sicherheitslücken schließen.* Vorher waren sie ein Laborproblem.
+   Ab Februar laufen echte Konten auf dem Server.
+3. *Fernzugang über lango1 und hapax3.* Der Server wird danach ein Jahr
+   lang nur aus der Ferne betreut. Ohne Fernzugang kein Abflug mit
+   Server.
+4. *Backup, USV-Abschaltung und Monitoring.* Aus demselben Grund
+   Pflicht, nicht Kür.
+
+Bewusst *nach* der Reise: mkuu2/Mail, kosmetisches Refactoring,
+Glasfaser und Neubau, Unterricht/Konferenz-Technik.
 
 * Anstehende Entscheidungen
 
-** TODO [#A] E6: Wann wird der Server gekauft, und reist er schon im Januar mit?
-Empfehlung: *Nicht im Januar mitnehmen, sondern nach der Reise kaufen.*
-- E4 (Dimensionierung) hängt am Test der Bestandsrechner vor Ort. Wer
-  vorher kauft, kauft womöglich den 5950X für RDP-Desktops, die keiner
-  braucht, oder zu wenig RAM für die Clients.
-- Gehäuse und USV werden ohnehin in Moshi gekauft; Angebote gibt es erst
-  vor Ort.
-- Fünf Wochen über die Feiertage reichen knapp für Lieferung, Aufbau und
-  Burn-in, aber nicht für Puffer.
-- Ein Server ohne Ansprechperson vor Ort und ohne USV ist ein Risiko,
-  kein Fortschritt.
-Gegenargument: Ist die nächste Reise weit weg, kostet das Warten ein
-Jahr. Dann lohnt es, *Teile zu kaufen, die nicht von E4 abhängen*, und
-sie im Januar schon mitzunehmen oder einzulagern. Das verteilt zugleich
-den Cashflow: Daten-SSDs, X710 + DAC, Backup-Platten, Noctua-Lüfter,
-Netzteil. Board, CPU und RAM erst nach E4.
+** TODO [#A] E6: Server jetzt kaufen und im Januar installieren?
+Empfehlung: *Ja, und zwar diese Woche bestellen.*
+
+Das frühere Gegenargument war, dass die Dimensionierung (E4) erst nach
+dem Test der Bestandsrechner feststeht. Bei einem Jahr Abstand dreht sich
+das um: Der RDP-fähig ausgelegte Server (16 Kerne, 64 GB ECC) ist die
+*Versicherung* gegen genau diese Unsicherheit. Taugen die alten Rechner
+mit 2 GB für lokale Anwendungen, läuft alles lokal. Taugen sie nicht,
+werden sie zu RDP-Terminals für den students-Container. Beides
+funktioniert mit derselben Hardware, und der Test vor Ort entscheidet
+nur noch, *wie* die Clients genutzt werden. Die Mehrkosten gegenüber
+einem kleinen Server sind ein paar hundert Euro, der Verzicht kostet
+ein Jahr.
+
+*Go/No-go am 2027-01-18:* Ist bis dahin der Burn-in nicht bestanden oder
+die Generalprobe (siehe Phase 2) nicht gelaufen, bleibt der Server zu
+Hause. Die Reise wird dann zur Erkundung mit hapax3 (siehe Rückfallplan
+unten), und der Server folgt mit der nächsten Gelegenheit oder per
+Kurier.
+
+*Wenn der Cashflow nicht alles auf einmal erlaubt*, in dieser
+Reihenfolge kaufen:
+1. Board, CPU, RAM, Netzteil, Kühler (Lieferzeit, kritischer Pfad)
+2. 870 EVO ×2 (Schüler-Homes)
+3. CRS326 (für 20 Clients mit VLAN ohnehin nötig; ~140 €)
+4. Backup-Platten ×2
+5. X710 + DAC: Erst nötig, wenn 10G gebraucht wird. Das X570D4U hat zwei
+   1G-Ports an Bord. Für den Start reicht 1G zum Switch; nachrüsten geht
+   jederzeit.
+Gehäuse und USV bezahlt man erst vor Ort.
+
+*Vor der Bestellung prüfen:* Verfügbarkeit und Preis von X570D4U und
+DDR4-3200 ECC UDIMM (AM4 läuft aus). Gibt es das X570D4U nicht mehr
+oder nur mit Chipsatzlüfter, ist das B550D4U die Alternative; den
+Unterschied (PCIe-Lanes für X710) vorher abgleichen.
 
 ** TODO [#A] E1: Bleibt das Repo öffentlich?
 Empfehlung: *Ja, öffentlich bleiben*, aber nach dem Prinzip
@@ -90,27 +116,15 @@ wenn echte Schülerdaten ins Spiel kommen, und die gehören ohnehin nie
 ins Repo.
 
 ** TODO [#A] E2: Was geht mit auf die Reise?
-| Variante | Inhalt                                                   | Aufwand vorher | Nutzen                                           |
-|----------+----------------------------------------------------------+----------------+--------------------------------------------------|
-| A        | Nur Erkundung (Checklisten, Messgeräte)                  | gering         | Planungsgrundlage                                |
-| B        | A + Netboot-Testkoffer (siehe unten)                     | mittel         | Architektur auf echter Hardware geprüft          |
-| C        | B + hapax3 als WireGuard-Endpunkt fest installiert       | mittel–hoch    | Fernzugang ab Februar, Monitoring der Leitung    |
-| D        | C + provisorischer mkuu1 als Pilot-Server                | hoch           | Echter Pilotbetrieb, aber ohne ECC und ohne USV  |
+Mit E6 = ja: der Server als Einzelteile (Board mit CPU, Kühler und RAM,
+SSDs, Netzteil, ggf. X710), der CRS326, hapax3, Kabel. Der früher
+vorgeschlagene „Netboot-Testkoffer“ entfällt: Der Server selbst ist der
+Test.
 
-Empfehlung: *B, C wenn lango1 rechtzeitig steht.* D nur, wenn vor
-Ort eine verlässliche Ansprechperson und eine USV vorhanden sind. Ein
-Pilot, der nach der Abreise niemand betreut, schadet mehr, als er
-nützt.
-
-*Netboot-Testkoffer:* Ein Futro S740 (der frühere mkuu1? oder ein Laptop)
-mit einer minimalen Konfiguration aus diesem Flake: DHCP-Proxy bzw.
-pixiecore, HTTP für iPXE, NFS-Export des Client-Stores, lldap mit zwei
-Testkonten. Damit bootet man 2–3 Bestandsrechner der Schule direkt per
-Kabel. Klären lässt sich so:
-- PXE-Fähigkeit, BIOS/UEFI, Netzwerkchip
-- Ob 2 GB RAM für XFCE + Firefox + LibreOffice lokal reichen
-- Grafik am vorhandenen Monitor (VGA/HDMI, Auflösung)
-- Reboot-Verhalten (vgl. Futro-S720-Bug)
+*Rückfallplan (No-go am 2027-01-18):* hapax3 als WireGuard-Endpunkt
+installieren und die Erkundung wie bisher geplant durchführen. Als
+Netboot-Testkoffer dient dann der provisorische mkuu1 oder ein Futro
+S740.
 
 ** TODO [#A] E3: nixpkgs-Zweig
 Derzeit =nixos-unstable=. Für einen Mailserver im Internet und einen Server
@@ -119,14 +133,12 @@ richtig. Empfehlung: *=nixos-26.11= für alle Hosts*, mit gezielten
 Ausnahmen per zweitem Input, wo nötig. Upgrade halbjährlich, im Rhythmus
 der NixOS-Releases.
 
-** TODO [#B] E4: Server-Dimensionierung neu bewerten
-Die BOM wurde für *20 parallele RDP-Desktops* ausgelegt (5950X, 64 GB
-ECC). Inzwischen laufen die Anwendungen *lokal auf den Clients*. Der
-Server liefert nur noch NFS, LDAP, PXE, Web und später Kiwix. Ist das so
-gewollt, reicht deutlich weniger Server, und das gesparte Geld gehört in
-die Clients (RAM). Bleiben schwere Anwendungen (FreeCAD, DBeaver) per RDP
-auf dem Server, ist die alte Auslegung richtig. Erst nach dem Test vor
-Ort (E2) entscheiden.
+** DONE [#B] E4: Server-Dimensionierung
+Durch E6 entschieden: RDP-fähige Auslegung laut BOM (16 Kerne, 64 GB
+ECC). Ob die Clients lokal arbeiten oder per RDP, entscheidet der Test
+vor Ort pro Rechnermodell. Die Client-Konfiguration bekommt dafür beide
+Wege: lokales XFCE mit den Anwendungen und einen Starter für die
+RDP-Sitzung im students-Container.
 
 ** TODO [#C] E5: Lokale Einstellungen
 Die Konfiguration setzt =Europe/Berlin= und Tastatur =de=. Die BOM kauft
@@ -217,121 +229,135 @@ In beiden READMEs einen Satz dazu, und die =LICENSE=-Datei auch in
 
 * Arbeitspakete und Zeitplan
 
-** Phase 0 — bis Jahresende: Hygiene (KW 51–52)
-*** TODO [#B] Testdaten kennzeichnen, echte CSV per =.gitignore= aussperren (siehe oben)
+** Phase 0 — KW 51–52: Bestellen und Sicherheit
+*** TODO [#A] Server-Teile bestellen (E6), Preise und Lieferzeiten prüfen
 *** TODO [#A] Geheimnisse nach sops, lldap-Passwörter rotieren
 *** TODO [#A] sssd: Read-only-Bind in allen drei Konfigurationen; gemeinsames Modul =common/sssd.nix=
-*** TODO [#B] Refactoring ohne Verhaltensänderung, nachgewiesen per =drvPath=-Vergleich
-- Feste IPs → =network.nix= (=172.20.90.10=, =172.20.90.12=); =ngarumavtc1= → =mkuu1=
-- =hosts/= nach Container-Namen benennen (=todo.org=)
-- Thin Clients per =range= erzeugen
-- =debug.sh= löschen (verweist auf =ct90051= und =cage=)
-*** TODO [#B] Flake-Grundgerüst
-- Inputs: =disko=, später =simple-nixos-mailserver=; E3 umsetzen
-- =formatter= (nixfmt), =checks= mit allen =nixosConfigurations=
-- GitHub Action: =nix flake check= + gitleaks bei jedem Push
+*** TODO [#A] E3 umsetzen: Flake auf =nixos-26.11=, Input =disko=
+*** TODO [#B] Testdaten kennzeichnen, echte CSV per =.gitignore= aussperren (siehe oben)
+*** TODO [#B] =flake check= + gitleaks als GitHub Action
 
-** Phase 1 — Januar: lango1 und Fernzugang (KW 1–3)
-Detailplan: =PLAN-lango1-cloud-router.md=. Für die Reise relevant sind
-nur die Phasen 0–2 und 6 von dort:
+** Phase 1 — KW 1–2: Aufbau in Kappeln
+*** TODO [#A] Hardware zusammenbauen (provisorisches Gehäuse), BIOS
+- Eco-Mode 65 W, AC Power Recovery = an, Bootreihenfolge
+- IPMI/BMC: eigenes Passwort (sops), Firmware aktualisieren
+*** TODO [#A] Burn-in: memtest86+ (≥ 24 h), Lasttest, SMART-Langtest aller SSDs
+*** TODO [#A] mkuu1 per disko auf der neuen Hardware installieren
+- SM883 ×3 aus dem provisorischen mkuu1 übernehmen → =zroot= 3-way mirror
+  (damit ist der provisorische mkuu1 Geschichte; seine Testdaten sind
+  entbehrlich)
+- 870 EVO ×2 → =homes= als Mirror, jetzt in disko statt von Hand
+- =hardware-configuration.nix= neu, Interface-Namen, efi-sync für drei ESPs
+- =boot.zfs.forceImportRoot= / =forceImportAll= bewusst setzen
+*** TODO [#A] Betriebs-Grundausstattung
+- Firewall auf mkuu1 an; NFS-Exports mit =root_squash=, nur für das
+  Client-Netz
+- NUT für die USV (Treiber =usbhid-ups=; Modell steht erst vor Ort fest,
+  daher generisch konfigurieren)
+- sanoid (Snapshots) für =zroot= und =homes=; Backup-Rotation auf
+  USB-Platten als Skript mit klarer Ausgabe für die Person vor Ort
+- =zpool scrub= monatlich, smartd mit Meldung an ntfy
+- xrdp =MaxSessions=; Zeitzone und Tastatur nach E5
+*** TODO [#B] NixOS-VM-Tests (=nixosTest=) für den Kernablauf
+lldap startet → Konto wird angelegt → sssd-Login klappt → Home liegt auf
+NFS. Schützt bei jedem Update, das danach ein Jahr lang aus der Ferne
+eingespielt wird.
+
+** Phase 1b — KW 1–2, parallel: lango1 und Fernzugang
+Detailplan: =PLAN-lango1-cloud-router.md=, dort Phasen 0–2 und 6.
 *** TODO [#A] lango1 installieren (nixos-anywhere), Hetzner-Konsole testen
 Prüfen, ob der laufende Server Standort und Traffic-Kontingent wie
 geplant hat.
 *** TODO [#A] WireGuard-Hub; Admin-Laptop und Handy als Peers
-*** TODO [#A] hapax3-Peer vorbereiten (Konfigurationsdatei fertig, Schlüssel in sops)
-*** TODO [#B] ntfy + Heartbeat (meldet, wenn hapax3 nicht mehr erreichbar ist)
-*** TODO [#C] mkuu2 + www.ngarumavtc.org (statische Seite)
-Schön, aber kein Muss für die Reise. Mail (Phase 5 des lango1-Plans)
-erst nach der Reise, weil die Hetzner-Freischaltung von Port 25 Zeit
-braucht.
+*** TODO [#A] hapax3 als Peer konfigurieren; mkuu1 und IPMI über hapax3 erreichbar
+*** TODO [#A] ntfy + Heartbeat (hapax3, mkuu1, ZFS, USV, Backup-Alter)
+ntfy läuft zunächst auf lango1 selbst; der Umzug nach mkuu2 kommt mit
+Phase 4.
+*** TODO [#C] www.ngarumavtc.org (statische Seite), mkuu2: nach der Reise
 
-** Phase 1b — Januar, parallel: Labor in Kappeln
-*** TODO [#A] Netboot-Testkoffer bauen (E2, Variante B)
-Eigene =nixosConfiguration= =koffer=, die dieselben Module wie mkuu1
-nutzt (lldap, web01/PXE, NFS). Im Labor mit einem Futro *und* einem
-2-GB-Rechner testen, wenn möglich einem gebrauchten HP ProDesk derselben
-Generation (gibt es für wenig Geld gebraucht).
-*** TODO [#B] NixOS-VM-Tests (=nixosTest=) für den Kernablauf
-lldap startet → Konto wird angelegt → sssd-Login klappt → Home liegt auf
-NFS. Läuft in QEMU, ohne Hardware. Schützt bei jedem späteren Umbau.
-*** TODO [#B] Firewall auf mkuu1 einschalten; NFS-Exports mit =root_squash= und nur für TC-Adressen
-*** TODO [#C] sanoid für =homes= und =zroot/home=; xrdp =MaxSessions=
-*** TODO [#C] Provisorischer mkuu1: sdc wieder einbauen und =zpool attach=, oder bewusst als Backup lassen
+** Phase 2 — KW 3: Generalprobe
+*** TODO [#A] Trockenlauf unter Reisebedingungen
+Aufbau wie in der Schule: hapax3 am Handy-Hotspot (simuliert LTE mit
+CGNAT), CRS326 mit VLAN 90, mkuu1, zwei Clients (Futro und, wenn
+beschaffbar, ein alter 2-GB-Rechner). Prüfen:
+- Clients booten per PXE, Login mit lldap-Konto, Home auf NFS
+- RDP-Sitzung im students-Container als Alternative
+- Fernzugang von außen über lango1: SSH auf mkuu1, IPMI-Konsole,
+  =nixos-rebuild --target-host= über WireGuard
+- Stromausfall simulieren: Stecker ziehen, sauberer Neustart, Pools da,
+  Container laufen, Clients kommen wieder
+- ntfy meldet Ausfall und Rückkehr
+*** TODO [#A] Go/No-go am 2027-01-18 (E6)
+*** TODO [#A] Server zerlegen und packen
+CPU im Sockel, Kühler ab (Transportschaden am Sockel vermeiden), Teile
+in Antistatikbeuteln, SSDs beschriftet (Pool und Schacht).
+Konfiguration und sops-Schlüssel nicht nur auf dem Laptop.
 
-** Phase 2 — letzte Januarwoche: Reisevorbereitung
+** Phase 3 — KW 4: Reisevorbereitung
 *** TODO [#A] Packliste
-- Netboot-Testkoffer + Netzteil + kurzes Patchkabel + kleiner Switch
-- hapax3 (falls Variante C), vorkonfiguriert, Konfig-Backup auf USB
-- NixOS-Live-USB (2×), USB-Ethernet-Adapter
+- Server-Teile (siehe oben), CRS326, hapax3, DAC/Patchkabel
+- NixOS-Live-USB (2×), iPXE-USB-Sticks als Rückfall für Rechner ohne
+  PXE, USB-Ethernet-Adapter
 - Steckdosentester mit Erdungsprüfung, Multimeter
-- Optional: Energiemessgerät mit Logging für den Strom vor Ort
-- Etiketten, Kabelbinder, Notizbuch
-- Ausgedruckte Einwilligungsformulare (EN/SW)
+- Werkzeug, Wärmeleitpaste, Etiketten, Kabelbinder
+- Ausgedruckt: Einwilligungsformulare (EN/SW), onsite-Anleitung (Entwurf)
 *** TODO [#A] Zoll und Einfuhr klären
 Was gilt für mitgebrachte Elektronik (TRA)? Spendenbescheinigung vom
-Verein dabei? Das ist auch eine Erkenntnis für die spätere
-Server-Lieferung.
-*** TODO [#B] Fernzugang zu Hause absichern
-Laptop-WireGuard funktioniert über Mobilfunk; Notfallzugang zu lango1
-(Hetzner-Konsole) getestet; sops-Schlüssel nicht nur auf dem Laptop.
+Verein und Rechnungen dabei.
+*** TODO [#A] Rechtsrahmen vorklären (siehe Datenschutz)
+Ab Februar liegen echte Schülerkonten auf dem Server. Bis zur Abreise
+geklärt: Wer ist Verantwortlicher, und was gilt für den Fernzugang aus
+Deutschland. Die Vereinbarung mit der Schulleitung wird vor Ort
+unterschrieben.
 
-** Phase 3 — Ende Januar bis Mitte Februar: vor Ort
-*** TODO [#A] Erkundung Strom
-- Spannung über mehrere Tage protokollieren; Häufigkeit und Dauer von
-  Ausfällen
-- Erdung der Steckdosen im ICT-Raum und im Neubau prüfen (Voraussetzung
-  für Überspannungsschutz)
-- Wo kann die USV stehen? Wer schaltet nach einem Ausfall ein?
-*** TODO [#A] Erkundung Netz
-- Airtel LTE: Durchsatz und Latenz zu lango1 zu verschiedenen
-  Tageszeiten; Datenvolumen und Kosten des Tarifs; CGNAT bestätigen
-- WireGuard-MTU durch Airtel testen (MSS-Clamping-Wert für lango1)
-- *Weg vom Hauptgebäude zum Neubau (~400 m)*: Trasse, Verlegeart (Erde,
-  Mast), Blitzschutz; Status des Neubaus. Siehe Hardware-Befund zur
-  Glasfaser.
-*** TODO [#A] Bestandsrechner inventarisieren und testen
-Pro Gerät: Modell, CPU, RAM-Typ und -Bänke, PXE/UEFI, MAC, Grafikausgänge,
-Zustand. Mit dem Testkoffer mindestens zwei Modelle booten (E2).
-Ergebnis: Entscheidung E4 und Liste für RAM-Aufrüstung.
-*** TODO [#A] Menschen und Zuständigkeiten
-- Wer ist vor Ort Ansprechperson für die Technik? (=onsite.org= in
-  KaziLab/todo.org setzt das voraus)
-- Schulleitung: Einverständnis zu Namensnutzung, Datenschutz,
-  Fernwartung; Einwilligungen einsammeln
-- Lehrkräfte: Welche Software wird wirklich gebraucht, in welchem Fach?
-  Abgleich mit =hosts/client/software.nix=
-*** TODO [#B] Lokale Beschaffung
-InnoSykes Moshi: Angebot für Gehäuse + Montage, USV (Modell, Preis,
-Verfügbarkeit von Ersatzakkus), Steckdosenleisten. Preise und
-Lieferzeiten notieren.
-*** TODO [#B] hapax3 installieren (Variante C)
-Nur mit Einverständnis der Schule und mit Dauerstrom. Hinter dem
-Airtel-Router als reiner WireGuard-Endpunkt. Das Schulnetz wird nicht
-umgebaut, bevor der Server da ist.
+** Phase 4 — Ende Januar bis Mitte Februar: Installation vor Ort
+*** TODO [#A] Woche 1: Erkundung und Beschaffung
+- Strom: Spannung protokollieren, Erdung prüfen, Ausfälle erfragen
+- Netz: Airtel-Durchsatz und Latenz zu lango1, WireGuard-MTU,
+  Datenvolumen und Kosten
+- Bestandsrechner: Modell, RAM, PXE/UEFI, MAC, Monitoranschluss; pro
+  Modell entscheiden: lokal oder RDP (E4)
+- InnoSykes Moshi: Gehäuse kaufen und Server montieren lassen; USV
+  kaufen (APC mit USB, sonst gleichwertig), Ersatzakku-Quelle notieren
+- hapax3 installieren, Fernzugang über lango1 bestätigen
+*** TODO [#A] Woche 2: Installation
+- Server an seinen Platz (Wand, Schloss, Staubschutz), USV, Switch,
+  Clients
+- MACs in =network.nix=, Rebuild, alle Clients booten
+- Echte Konten in lldap anlegen (CSV liegt nur auf mgmt1, nicht im Repo)
+- NUT mit der echten USV testen (Netzstecker ziehen)
+*** TODO [#A] Woche 3: Betrieb und Übergabe
+- Unterricht mit dem System; Fehler beheben, solange du da bist
+- Ansprechperson einweisen: Backup-Platten tauschen, Neustart, was nicht
+  angefasst wird (Entwurf =onsite.org= mit der Person zusammen fertig
+  schreiben)
+- Einverständnis der Schulleitung: Namensnutzung, Datenschutz,
+  Fernwartung
+- Letzte zwei Tage: keine Änderungen mehr („Freeze“), nur beobachten;
+  Fernzugang ein letztes Mal von außen testen
 
-** Phase 4 — nach der Rückkehr (März–Juni 2027)
-*** TODO [#A] Erkenntnisse in KaziLab einarbeiten (=network.org=, =hardware.org=, =background.org=)
-*** TODO [#A] BOM finalisieren, in zwei oder drei Ausbaustufen (siehe Hardware-Review)
-*** TODO [#A] E4 entscheiden, Server-Teile bestellen (Cashflow: in Tranchen möglich)
-*** TODO [#B] Förderantrag/Spendenaufruf für die nicht finanzierten Stufen (Netz, Arbeitsplätze)
-*** TODO [#B] Run-Side-Doku (=operations.org=, =runbook.org=, =onsite.org=)
-Steht in KaziLab/todo.org; jetzt mit echten Ansprechpersonen und
-Erfahrungen von vor Ort.
-*** TODO [#B] Mail auf mkuu2 (lango1-Plan Phase 5)
-
-** Phase 5 — nach E4: Serveraufbau (finanziert)
-*** TODO Hardware beschaffen, in Kappeln aufbauen, Burn-in (memtest, =zpool scrub=, Lasttest)
-*** TODO mkuu1 per disko neu installieren, alle VM-Tests grün
-*** TODO Transport (Handgepäck/Koffer; ohne Akkus) und Aufbau vor Ort
-*** TODO Übergabe an die Ansprechperson vor Ort; Monitoring über lango1
+** Phase 5 — nach der Rückkehr (2027)
+*** TODO [#A] Erkenntnisse in KaziLab einarbeiten (=network.org=, =hardware.org=, =background.org=, =architecture.org=)
+*** TODO [#A] Run-Side-Doku (=operations.org=, =runbook.org=, =onsite.org=, =handover.org=)
+*** TODO [#B] Förderantrag/Spendenaufruf für die nicht finanzierten Stufen (Glasfaser/Neubau, Arbeitsplätze)
+*** TODO [#B] mkuu2, www und Mail (lango1-Plan Phasen 3–5); ntfy nach mkuu2 umziehen
+*** TODO [#B] Off-site-Backup der kritischen Datasets über WireGuard (Datenvolumen von Airtel beachten)
+*** TODO [#C] Refactoring ohne Verhaltensänderung, nachgewiesen per =drvPath=-Vergleich
+- Feste IPs → =network.nix=; =ngarumavtc1= → =mkuu1=
+- =hosts/= nach Container-Namen benennen; Thin Clients per =range=
+- =debug.sh= löschen
+*** TODO [#C] Halbjährliches NixOS-Upgrade aus der Ferne (26.11 → 27.05), mit VM-Tests vorher
+*** TODO Nächste Reise Januar 2028: Glasfaser/Neubau, Wartung, Erweiterung
 
 * Hardware-Review (KaziLab/hardware.org)
 
 ** Grundsätzliches
 - *Die Architektur hat sich verschoben, die BOM nicht.* Sie ist für
   RDP-Thin-Clients gerechnet (=background.org= sagt noch „all
-  computation runs on one server“). Mit lokalen Anwendungen braucht man
-  einen schwächeren Server, aber stärkere Clients. → E4.
+  computation runs on one server“). Mit lokalen Anwendungen bräuchte man
+  einen schwächeren Server, aber stärkere Clients. Wegen des einen
+  Jahres bis zur nächsten Reise bleibt es trotzdem bei der
+  RDP-fähigen Auslegung, als Versicherung (E4, E6).
 - *Preise vom Mai 2026* müssen neu eingeholt werden. Besonders bei RAM
   (DDR4-ECC) und AM4-Boards: Die Plattform läuft aus, die
   Verfügbarkeit sinkt.
@@ -365,16 +391,18 @@ Erfahrungen von vor Ort.
 ** Vorschlag: Ausbaustufen statt einer Gesamtsumme
 Stufe 2 ist finanziert. Die Stufen erlauben, den Cashflow zu verteilen,
 und die übrigen Stufen gezielt bei Spendern einzuwerben.
-1. *Netz und Fernzugang:* hapax3 (vorhanden), Switch, Glasfaser + SFP,
-   Steckdosenleisten, Kabel. Nutzen sofort, auch ohne Server.
-2. *Server Kern (finanziert):* Board, CPU, RAM, Netzteil, Gehäuse, USV,
-   Daten-SSDs (Systemplatten vorhanden), Backup-Platten.
+1. *Server Kern (finanziert, Januar 2027):* Board, CPU, RAM, Netzteil,
+   Gehäuse, USV, Daten-SSDs (Systemplatten vorhanden), Backup-Platten,
+   CRS326, Steckdosenleisten; hapax3 vorhanden.
+2. *Glasfaser und Neubau:* Glasfaser + SFP, Gegenstelle im
+   Hauptgebäude, X710 + DAC (falls nicht schon in Stufe 1).
+   Frühestens Januar 2028.
 3. *Arbeitsplätze:* RAM-Aufrüstung, Tastaturen, Mäuse, DP-HDMI-Kabel,
    USB-Hub.
 4. *Unterricht/Konferenz:* Webcam, Lautsprecher, Toslink.
 
 * Technische Schulden im nixos-Repo (Kurzfassung)
-Im Detail sind sie in Phase 0 und 1b eingeplant.
+Im Detail sind sie in den Phasen 0, 1 und 5 eingeplant.
 - Firewall auf mkuu1 aus; Host im Schüler-VLAN erreichbar
 - NFS =/home= =rw,no_root_squash= für das ganze /24 (fremder Laptop mit
   Root = Zugriff auf alle Homes). Langfristig NFSv4 + Kerberos oder
@@ -394,17 +422,22 @@ Im Detail sind sie in Phase 0 und 1b eingeplant.
 |-----------------------------------------------------+-----------------------------------------------------------------|
 | Bus-Faktor 1 (Axel)                                 | handover.org; zweite Person mit sops-Schlüssel und GitHub-Owner |
 | Netz/Arbeitsplätze bleiben unfinanziert             | Ausbaustufen; Server nützt mit den vorhandenen Rechnern          |
-| Bestandsrechner taugen nicht für Netboot            | Test vor Ort (E2) vor jedem Kauf                                 |
-| Ein Pilot vor Ort verwaist nach der Abreise         | Kein Pilot ohne Ansprechperson und USV (E2)                      |
+| Zeitplan über die Feiertage reißt                   | Bestellung sofort; Go/No-go 2027-01-18; Rückfallplan (E2)        |
+| Bestandsrechner können kein PXE                     | iPXE vom USB-Stick; sonst RDP von anderen Geräten                |
+| Bestandsrechner zu schwach für lokale Anwendungen   | RDP in den students-Container (E4)                               |
+| Server verwaist nach der Abreise (ein Jahr)         | Ansprechperson einweisen; Fernzugang, IPMI, ntfy; Freeze vor Abflug |
+| Transportschaden an den Teilen                      | Kühler ab, Antistatik, Handgepäck; Burn-in-Protokoll als Referenz |
+| Echte Schülerkonten ohne geklärten Rechtsrahmen     | Vorklärung vor Abflug, Vereinbarung mit der Schule vor Ort       |
 | Echte Daten rutschen später in öffentliche Repos    | =.gitignore=, Leitplanken, Einwilligungen vor dem ersten Foto    |
 | Hetzner-Port-25-Sperre verzögert Mail               | Antrag früh stellen; Mail ist für die Reise nicht nötig          |
 | Fernwartung über LTE/CGNAT instabil                 | Messen vor Ort; Heartbeat; Notfallplan in onsite.org             |
 
 * Offene Fragen an Axel
 - Wo steht hapax3 heute, und ist er schon konfiguriert?
-- Welcher Futro S740 ist frei für den Testkoffer (früherer mkuu1)? Oder
-  lieber der Laptop?
+- Gibt es vor Ort schon eine Ansprechperson für die Technik? Wer?
+- Wo soll der Server im Januar stehen (ICT-Raum im Hauptgebäude?), und
+  wie viele der 20 Rechner und Monitore laufen heute?
+- Ist ein alter 2-GB-Rechner (HP ProDesk o. ä.) für die Generalprobe
+  greifbar?
 - Gibt es beim Zukunft bauen e.V. eine Datenschutz-Ansprechperson?
-- Bleiben RDP-Desktops (students-Container) ein Ziel, oder ist der
-  lokale Client jetzt die Architektur? (E4)
 - Ist der Neubau fertig, und ist die 400-m-Strecke schon geplant?
