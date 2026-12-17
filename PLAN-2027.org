@@ -1,0 +1,389 @@
+#+TITLE: NgarumaVTC — Analyse und Fahrplan 2027
+#+DATE: 2026-12-17
+#+STARTUP: overview
+#+TODO: TODO NEXT WAIT | DONE CANCELLED
+
+Grundlage: Lektüre von =NgarumaVTC/nixos= (Stand =0d2a8fc=), =NgarumaVTC/KaziLab=
+(=hardware.org=, =architecture.org=, =network.org=, =todo.org=,
+=disaster_recovery.org=, =implementation.org=) und
+=PLAN-lango1-cloud-router.md=. Beide nixos-Hosts (=mkuu1=, =client=)
+evaluieren fehlerfrei.
+
+Dieses Dokument ersetzt keine der bestehenden Dateien. Es ordnet sie ein,
+legt eine Reihenfolge fest und markiert, was vor der Reise Ende Januar
+fertig sein muss.
+
+* Ausgangslage
+
+** Was existiert
+| Komponente                     | Stand                                                                         |
+|--------------------------------+-------------------------------------------------------------------------------|
+| mkuu1 (provisorisch, Kappeln)  | MSI Granate, AMD A10-9700, *kein ECC*; SM883 ×2 im Pool (sdc ausgebaut), 870 EVO 250 GB = =homes= |
+| schoenfinkel → mkuu2           | Futro S740, J4105, 16 GiB, 512 GB; Plan steht (=PLAN-lango1-cloud-router.md=) |
+| lango1 (Hetzner)               | Server läuft, *nicht eingerichtet*                                            |
+| ngarumavtc.org                 | registriert, Zone bei Hetzner DNS                                             |
+| Thin-Client-Testgeräte         | Futro S720 (Reboot-Bug), Futro S740                                           |
+| hAP ax3 (=hapax3=)             | „Existing Stock“ laut BOM — Standort klären                                   |
+| Software                       | lldap, sssd, Netboot-Client, mgmt1, students-Container: funktioniert im Labor |
+
+** Was unsicher ist
+- Finanzierung von mkuu1 (endgültig) und dem Großteil der BOM, auch der
+  Zeitpunkt (2027 oder später).
+- Ob die Bestandsrechner der Schule (HP ProDesk/EliteDesk, 2010–2015,
+  2 GB RAM) überhaupt per PXE mit NixOS laufen, ist *nicht getestet*.
+  Getestet wurde nur auf Futros.
+
+** Fester Termin
+Reise Ende Januar 2027, drei Wochen vor Ort. Bis dahin bleiben rund
+fünf Wochen, davon zwei Feiertagswochen.
+
+* Leitgedanke
+
+Solange der Server nicht finanziert ist, hat Vorrang, was sich *unabhängig
+davon* lohnt:
+
+1. *Die offenen Sicherheits- und Datenschutzlücken schließen.* Sie sind
+   öffentlich und bestehen jeden Tag weiter.
+2. *Einen festen Punkt im Internet schaffen* (lango1, Domain, WireGuard). Er
+   wird für Fernwartung, Mail und Präsenz gebraucht, mit oder ohne Server.
+3. *Die Reise als Erkundung und Test nutzen.* Die größten technischen
+   Unsicherheiten (Strom, Netz, Bestandsrechner, Leitungsweg zum Neubau)
+   lassen sich nur vor Ort klären.
+4. *Die BOM so überarbeiten, dass sie als Grundlage für Förderanträge
+   taugt.* Belastbare Zahlen statt Platzhalter, ehrliche Varianten.
+
+Der eigentliche Serveraufbau ist eine eigene, spätere Phase, die erst die
+Finanzierung auslöst.
+
+* Anstehende Entscheidungen
+
+** TODO [#A] E1: Bleibt das Repo öffentlich?
+Empfehlung: *Ja, öffentlich bleiben*, aber nach dem Prinzip
+„Bauplan öffentlich, Standortdaten privat“. Begründung und Maßnahmen
+stehen im Abschnitt [[*Öffentliches Repo, Datenschutz, Urheberrecht]].
+Ein privates Repo würde die Passwort-Lücke nicht schließen, weil die
+Passwörter in der Historie schon öffentlich waren (Rotation hilft,
+Verstecken nicht). Und es nimmt KaziLab den Kern: dass andere Schulen
+den Bauplan nachbauen können. Mit fiktiven Testdaten und sops ist der
+Mehraufwand für „öffentlich“ gering. Wirklich aufwendig wird es erst,
+wenn echte Schülerdaten ins Spiel kommen, und die gehören ohnehin nie
+ins Repo.
+
+** TODO [#A] E2: Was geht mit auf die Reise?
+| Variante | Inhalt                                                   | Aufwand vorher | Nutzen                                           |
+|----------+----------------------------------------------------------+----------------+--------------------------------------------------|
+| A        | Nur Erkundung (Checklisten, Messgeräte)                  | gering         | Planungsgrundlage                                |
+| B        | A + Netboot-Testkoffer (siehe unten)                     | mittel         | Architektur auf echter Hardware geprüft          |
+| C        | B + hapax3 als WireGuard-Endpunkt fest installiert       | mittel–hoch    | Fernzugang ab Februar, Monitoring der Leitung    |
+| D        | C + provisorischer mkuu1 als Pilot-Server                | hoch           | Echter Pilotbetrieb, aber ohne ECC und ohne USV  |
+
+Empfehlung: *B, C wenn lango1 rechtzeitig steht.* D nur, wenn vor
+Ort eine verlässliche Ansprechperson und eine USV vorhanden sind. Ein
+Pilot, der nach der Abreise niemand betreut, schadet mehr, als er
+nützt.
+
+*Netboot-Testkoffer:* Ein Futro S740 (der frühere mkuu1? oder ein Laptop)
+mit einer minimalen Konfiguration aus diesem Flake: DHCP-Proxy bzw.
+pixiecore, HTTP für iPXE, NFS-Export des Client-Stores, lldap mit zwei
+Testkonten. Damit bootet man 2–3 Bestandsrechner der Schule direkt per
+Kabel. Klären lässt sich so:
+- PXE-Fähigkeit, BIOS/UEFI, Netzwerkchip
+- Ob 2 GB RAM für XFCE + Firefox + LibreOffice lokal reichen
+- Grafik am vorhandenen Monitor (VGA/HDMI, Auflösung)
+- Reboot-Verhalten (vgl. Futro-S720-Bug)
+
+** TODO [#A] E3: nixpkgs-Zweig
+Derzeit =nixos-unstable=. Für einen Mailserver im Internet und einen Server
+in Tansania, den man nur selten anfassen kann, ist ein stabiler Zweig
+richtig. Empfehlung: *=nixos-26.11= für alle Hosts*, mit gezielten
+Ausnahmen per zweitem Input, wo nötig. Upgrade halbjährlich, im Rhythmus
+der NixOS-Releases.
+
+** TODO [#B] E4: Server-Dimensionierung neu bewerten
+Die BOM wurde für *20 parallele RDP-Desktops* ausgelegt (5950X, 64 GB
+ECC). Inzwischen laufen die Anwendungen *lokal auf den Clients*. Der
+Server liefert nur noch NFS, LDAP, PXE, Web und später Kiwix. Ist das so
+gewollt, reicht deutlich weniger Server, und das gesparte Geld gehört in
+die Clients (RAM). Bleiben schwere Anwendungen (FreeCAD, DBeaver) per RDP
+auf dem Server, ist die alte Auslegung richtig. Erst nach dem Test vor
+Ort (E2) entscheiden.
+
+** TODO [#C] E5: Lokale Einstellungen
+Die Konfiguration setzt =Europe/Berlin= und Tastatur =de=. Die BOM kauft
+US-Tastaturen, und =network.org= nennt =Africa/Dar_es_Salaam=.
+Empfehlung: Schulgeräte (Clients, students) =Africa/Dar_es_Salaam= + =us=;
+Admin-Zugänge nach Bedarf.
+
+* Öffentliches Repo, Datenschutz, Urheberrecht
+
+** Befund
+| Fundstelle                                        | Art                         | Schwere |
+|---------------------------------------------------+-----------------------------+---------|
+| =nixos/hosts/client/configuration.nix:107=        | LDAP-Read-only-Passwort     | hoch    |
+| =nixos/users/provision-*.sh= (=PASS=)             | Admin- = Schüler- = JWT-PW  | hoch    |
+| =nixos/users/students.csv=                        | Testdaten (fiktiv), nicht als solche gekennzeichnet | gering |
+| =nixos/users/staff.csv=                           | Name + Rolle (nur Axel)     | gering  |
+| =KaziLab/student10013.jpg=, =student10014.jpg=    | KI-generiert, nicht gekennzeichnet, nirgends verlinkt | gering |
+| =KaziLab/2026-04-25 ICT-Room.pdf=                 | Urheber/Inhalt prüfen       | ?       |
+| Admin-E-Mail in SSH-Key-Kommentaren               | eigene, bewusst             | –       |
+
+Urheberrechtlich heikles Material (curricula, NationalExam2025,
+Literature, Spendenbrief) liegt bereits in *privaten* Repos. So sollte es
+bleiben.
+
+** Grundsatz „Bauplan öffentlich, Standortdaten privat“
+- *Öffentlich:* Module, Host-Konfigurationen, Doku, Skripte, Adressplan
+  (private RFC-1918-Adressen sind kein Geheimnis), Public Keys.
+- *Verschlüsselt im Repo (sops):* Alle Passwörter, Tokens, Private Keys.
+  Sie gehen nie als Klartext in einen Nix-Ausdruck, weil der Store im
+  Schüler-VLAN per NFS lesbar ist.
+- *Nie im Repo:* Personenbezogene Daten von Schülern und Lehrkräften.
+  Quelle der Wahrheit für Konten ist lldap. Die CSV für den Import liegt
+  nur auf mgmt1 (oder sops-verschlüsselt in einem privaten Repo
+  =NgarumaVTC/site=). Fotos von Personen nur mit schriftlicher
+  Einwilligung und nur, wo sie einen Zweck haben.
+
+** Maßnahmen
+*** TODO [#A] Geheimnisse rotieren (nicht nur löschen)
+Alle drei sind kompromittiert: lldap-Admin, Read-only-Bind, JWT-Secret.
+Danach drei getrennte sops-Secrets. Das betrifft nur die Laborumgebung,
+muss aber vor jedem Produktivbetrieb erledigt sein. Danach ist es nur
+noch eine Konfigurationsfrage.
+
+*** TODO [#B] Testdaten als solche kennzeichnen und echte Daten aussperren
+Die CSV und die Fotos sind fiktiv bzw. KI-generiert. Ein Außenstehender
+(oder eine Behörde, ein Spender) kann das aber nicht erkennen, und
+realistische Namen mit Geschlecht und Beruf sehen nach echten
+Schülerdaten aus.
+- Umbenennen in =users/students.example.csv= mit Kopfkommentar
+  „fiktive Testdaten“; Fotos mit Hinweis „KI-generiert“ im Dateinamen
+  oder in einer README.
+- =provision-students.sh= liest die echte CSV künftig von einem Pfad
+  außerhalb des Repos (Argument) und erzeugt *zufällige*
+  Initialpasswörter wie =provision-staff.sh=.
+- =.gitignore=: =users/*.csv= außer =*.example.csv=. So landet die
+  echte Liste nicht versehentlich im Repo, wenn es ernst wird.
+
+*** TODO [#A] Rechtsrahmen klären (keine Rechtsberatung, sondern Fragen an Fachleute)
+- *DSGVO:* Die Verarbeitung läuft aus Deutschland heraus (Axel,
+  Zukunft bauen e.V.). Wer ist Verantwortlicher: Schule, Verein oder
+  beide? Braucht es eine Vereinbarung zur Auftragsverarbeitung bzw.
+  gemeinsamen Verantwortung? Im Verein nachfragen, ob es eine
+  Datenschutz-Ansprechperson gibt.
+- *Tanzania Personal Data Protection Act 2022:* Prüfen, ob die Schule
+  sich als Verantwortliche bei der Personal Data Protection Commission
+  registrieren muss und was für die Übermittlung nach Deutschland gilt
+  (Fernwartung, Backup bei Axel).
+- *Einwilligungen:* Fotos, Namensnennung, ggf. Eltern bei
+  Minderjährigen. Formular auf Englisch/Swahili vorbereiten und vor Ort
+  unterschreiben lassen.
+- *Namensrecht:* Schriftliches Einverständnis der Schulleitung, dass
+  „Ngaruma VTC“ als GitHub-Organisation, Domain und in der öffentlichen
+  Doku auftritt.
+
+*** TODO [#B] Leitplanken, damit es nicht wieder passiert
+- =gitleaks= (oder =trufflehog=) als pre-commit-Hook und in der GitHub
+  Action.
+- GitHub „Secret scanning“ und „Push protection“ aktivieren (für
+  öffentliche Repos kostenlos).
+- =.gitignore= wie oben; Bilder in =KaziLab/= nur aus einem
+  =img/=-Ordner mit README (Herkunft: KI-generiert, eigenes Foto mit
+  Einwilligung, Lizenz).
+
+*** TODO [#C] Lizenzen vereinheitlichen
+=nixos=: MIT, =KaziLab=: CC BY-SA 4.0. Das passt (Code vs. Doku).
+In beiden READMEs einen Satz dazu, und die =LICENSE=-Datei auch in
+=nixos= ergänzen (bisher nur im README verlinkt).
+
+* Arbeitspakete und Zeitplan
+
+** Phase 0 — bis Jahresende: Hygiene (KW 51–52)
+*** TODO [#B] Testdaten kennzeichnen, echte CSV per =.gitignore= aussperren (siehe oben)
+*** TODO [#A] Geheimnisse nach sops, lldap-Passwörter rotieren
+*** TODO [#A] sssd: Read-only-Bind in allen drei Konfigurationen; gemeinsames Modul =common/sssd.nix=
+*** TODO [#B] Refactoring ohne Verhaltensänderung, nachgewiesen per =drvPath=-Vergleich
+- Feste IPs → =network.nix= (=172.20.90.10=, =172.20.90.12=); =ngarumavtc1= → =mkuu1=
+- =hosts/= nach Container-Namen benennen (=todo.org=)
+- Thin Clients per =range= erzeugen
+- =debug.sh= löschen (verweist auf =ct90051= und =cage=)
+*** TODO [#B] Flake-Grundgerüst
+- Inputs: =disko=, später =simple-nixos-mailserver=; E3 umsetzen
+- =formatter= (nixfmt), =checks= mit allen =nixosConfigurations=
+- GitHub Action: =nix flake check= + gitleaks bei jedem Push
+
+** Phase 1 — Januar: lango1 und Fernzugang (KW 1–3)
+Detailplan: =PLAN-lango1-cloud-router.md=. Für die Reise relevant sind
+nur die Phasen 0–2 und 6 von dort:
+*** TODO [#A] lango1 installieren (nixos-anywhere), Hetzner-Konsole testen
+Prüfen, ob der laufende Server Standort und Traffic-Kontingent wie
+geplant hat.
+*** TODO [#A] WireGuard-Hub; Admin-Laptop und Handy als Peers
+*** TODO [#A] hapax3-Peer vorbereiten (Konfigurationsdatei fertig, Schlüssel in sops)
+*** TODO [#B] ntfy + Heartbeat (meldet, wenn hapax3 nicht mehr erreichbar ist)
+*** TODO [#C] mkuu2 + www.ngarumavtc.org (statische Seite)
+Schön, aber kein Muss für die Reise. Mail (Phase 5 des lango1-Plans)
+erst nach der Reise, weil die Hetzner-Freischaltung von Port 25 Zeit
+braucht.
+
+** Phase 1b — Januar, parallel: Labor in Kappeln
+*** TODO [#A] Netboot-Testkoffer bauen (E2, Variante B)
+Eigene =nixosConfiguration= =koffer=, die dieselben Module wie mkuu1
+nutzt (lldap, web01/PXE, NFS). Im Labor mit einem Futro *und* einem
+2-GB-Rechner testen, wenn möglich einem gebrauchten HP ProDesk derselben
+Generation (gibt es für wenig Geld gebraucht).
+*** TODO [#B] NixOS-VM-Tests (=nixosTest=) für den Kernablauf
+lldap startet → Konto wird angelegt → sssd-Login klappt → Home liegt auf
+NFS. Läuft in QEMU, ohne Hardware. Schützt bei jedem späteren Umbau.
+*** TODO [#B] Firewall auf mkuu1 einschalten; NFS-Exports mit =root_squash= und nur für TC-Adressen
+*** TODO [#C] sanoid für =homes= und =zroot/home=; xrdp =MaxSessions=
+*** TODO [#C] Provisorischer mkuu1: sdc wieder einbauen und =zpool attach=, oder bewusst als Backup lassen
+
+** Phase 2 — letzte Januarwoche: Reisevorbereitung
+*** TODO [#A] Packliste
+- Netboot-Testkoffer + Netzteil + kurzes Patchkabel + kleiner Switch
+- hapax3 (falls Variante C), vorkonfiguriert, Konfig-Backup auf USB
+- NixOS-Live-USB (2×), USB-Ethernet-Adapter
+- Steckdosentester mit Erdungsprüfung, Multimeter
+- Optional: Energiemessgerät mit Logging für den Strom vor Ort
+- Etiketten, Kabelbinder, Notizbuch
+- Ausgedruckte Einwilligungsformulare (EN/SW)
+*** TODO [#A] Zoll und Einfuhr klären
+Was gilt für mitgebrachte Elektronik (TRA)? Spendenbescheinigung vom
+Verein dabei? Das ist auch eine Erkenntnis für die spätere
+Server-Lieferung.
+*** TODO [#B] Fernzugang zu Hause absichern
+Laptop-WireGuard funktioniert über Mobilfunk; Notfallzugang zu lango1
+(Hetzner-Konsole) getestet; sops-Schlüssel nicht nur auf dem Laptop.
+
+** Phase 3 — Ende Januar bis Mitte Februar: vor Ort
+*** TODO [#A] Erkundung Strom
+- Spannung über mehrere Tage protokollieren; Häufigkeit und Dauer von
+  Ausfällen
+- Erdung der Steckdosen im ICT-Raum und im Neubau prüfen (Voraussetzung
+  für Überspannungsschutz)
+- Wo kann die USV stehen? Wer schaltet nach einem Ausfall ein?
+*** TODO [#A] Erkundung Netz
+- Airtel LTE: Durchsatz und Latenz zu lango1 zu verschiedenen
+  Tageszeiten; Datenvolumen und Kosten des Tarifs; CGNAT bestätigen
+- WireGuard-MTU durch Airtel testen (MSS-Clamping-Wert für lango1)
+- *Weg vom Hauptgebäude zum Neubau (~400 m)*: Trasse, Verlegeart (Erde,
+  Mast), Blitzschutz; Status des Neubaus. Siehe Hardware-Befund zur
+  Glasfaser.
+*** TODO [#A] Bestandsrechner inventarisieren und testen
+Pro Gerät: Modell, CPU, RAM-Typ und -Bänke, PXE/UEFI, MAC, Grafikausgänge,
+Zustand. Mit dem Testkoffer mindestens zwei Modelle booten (E2).
+Ergebnis: Entscheidung E4 und Liste für RAM-Aufrüstung.
+*** TODO [#A] Menschen und Zuständigkeiten
+- Wer ist vor Ort Ansprechperson für die Technik? (=onsite.org= in
+  KaziLab/todo.org setzt das voraus)
+- Schulleitung: Einverständnis zu Namensnutzung, Datenschutz,
+  Fernwartung; Einwilligungen einsammeln
+- Lehrkräfte: Welche Software wird wirklich gebraucht, in welchem Fach?
+  Abgleich mit =hosts/client/software.nix=
+*** TODO [#B] Lokale Beschaffung
+InnoSykes Moshi: Angebot für Gehäuse + Montage, USV (Modell, Preis,
+Verfügbarkeit von Ersatzakkus), Steckdosenleisten. Preise und
+Lieferzeiten notieren.
+*** TODO [#B] hapax3 installieren (Variante C)
+Nur mit Einverständnis der Schule und mit Dauerstrom. Hinter dem
+Airtel-Router als reiner WireGuard-Endpunkt. Das Schulnetz wird nicht
+umgebaut, bevor der Server da ist.
+
+** Phase 4 — nach der Rückkehr (März–Juni 2027)
+*** TODO [#A] Erkenntnisse in KaziLab einarbeiten (=network.org=, =hardware.org=, =background.org=)
+*** TODO [#A] BOM finalisieren, in zwei oder drei Ausbaustufen (siehe Hardware-Review)
+*** TODO [#A] Förderantrag/Spendenaufruf mit der finalen BOM
+*** TODO [#B] Run-Side-Doku (=operations.org=, =runbook.org=, =onsite.org=)
+Steht in KaziLab/todo.org; jetzt mit echten Ansprechpersonen und
+Erfahrungen von vor Ort.
+*** TODO [#B] Mail auf mkuu2 (lango1-Plan Phase 5)
+
+** Phase 5 — sobald finanziert: Serveraufbau
+*** TODO Hardware beschaffen, in Kappeln aufbauen, Burn-in (memtest, =zpool scrub=, Lasttest)
+*** TODO mkuu1 per disko neu installieren, alle VM-Tests grün
+*** TODO Transport (Handgepäck/Koffer; ohne Akkus) und Aufbau vor Ort
+*** TODO Übergabe an die Ansprechperson vor Ort; Monitoring über lango1
+
+* Hardware-Review (KaziLab/hardware.org)
+
+** Grundsätzliches
+- *Die Architektur hat sich verschoben, die BOM nicht.* Sie ist für
+  RDP-Thin-Clients gerechnet (=background.org= sagt noch „all
+  computation runs on one server“). Mit lokalen Anwendungen braucht man
+  einen schwächeren Server, aber stärkere Clients. → E4.
+- *Preise vom Mai 2026* müssen neu eingeholt werden. Besonders bei RAM
+  (DDR4-ECC) und AM4-Boards: Die Plattform läuft aus, die
+  Verfügbarkeit sinkt.
+- README und =hardware.org= nennen unterschiedliche Summen
+  (3.635 € vs. 3.645,17 €).
+
+** Lücken in der BOM
+| Fehlt                                       | Warum                                                                 |
+|---------------------------------------------+-----------------------------------------------------------------------|
+| *Glasfaser ~400 m + 2 SFP-Module*           | =network.org= sieht eine Glasfaser zwischen Haupt- und Neubau vor, die BOM enthält keine |
+| *Gegenstelle mit SFP im Hauptgebäude*        | Der hAP ax3 hat keinen SFP-Port; ein Medienkonverter oder ein kleiner Switch mit SFP fehlt (z. B. MikroTik CRS305/RB260GS-Klasse) |
+| Backup-Platten (2× Transcend StoreJet 25M3C) | In =architecture.org= vorgesehen, nicht in der BOM                    |
+| RAM-Aufrüstung der Clients                  | 2 GB sind für lokales Firefox + LibreOffice knapp; DDR3 gebraucht ist billig |
+| Ersatz-hAP ax3                              | In =hardware.org= empfohlen (~120 €), nicht in der Tabelle            |
+| Ersatzakku USV                              | Bleiakkus halten bei Wärme oft nur 2–3 Jahre; lokal beschaffen          |
+| NixOS-Live-USB, Etiketten, Werkzeug         | Kleinkram, aber für die DR-Anleitung nötig                            |
+
+** Einzelpunkte
+| Position             | Befund                                                                                              |
+|----------------------+-----------------------------------------------------------------------------------------------------|
+| ASRock Rack X570D4U  | Prüfen, ob der X570-Chipsatz einen Lüfter hat (Staub!). B550-Variante wäre passiv und ausreichend. IPMI ist das wichtigste Argument und bleibt richtig. |
+| Ryzen 9 5950X        | Nur nötig, wenn RDP-Desktops bleiben (E4). Sonst reicht ein 6–8-Kerner; mit einem Ryzen PRO-APU entfällt nichts (BMC-Grafik ist ohnehin da). |
+| 2× 32 GB ECC         | Bei E4 = „lokale Clients“ reichen 32 GB; Bänke für später frei lassen.                               |
+| SM883 ×3             | *Bereits vorhanden* (im provisorischen mkuu1). Aus den Kosten nehmen oder als Sachspende ausweisen.  |
+| 870 EVO 2 TB ×2      | 120 Homes à ~10 GB = 1,2 TB; 2 TB ok. 1 TB wäre bei Quotas auch denkbar.                             |
+| X710-DA2 + CRS326    | Sinnvoll für 20 gleichzeitige PXE-Boots. CRS326 hat zwei SFP+-Ports: einen für den Server, einen für die Glasfaser zum Hauptgebäude (dann reichen 1G-Module). |
+| Webcam, Lautsprecher, Toslink | Nicht Teil der Server-Funktion. In eine eigene Ausbaustufe „Unterricht/Konferenz“ verschieben. |
+| Tastaturen US        | Richtig; Konfiguration noch auf =de= (E5).                                                          |
+| Thin Clients         | BOM/README nennen HP ProDesk/Dell OptiPlex, die Konfiguration ist auf Futro S720/S740 abgestimmt. Mit dem Test vor Ort klären, welche Hardware wirklich läuft. |
+
+** Vorschlag: Ausbaustufen statt einer Gesamtsumme
+Das macht Förderanträge einfacher und erlaubt einen Start mit kleinem
+Budget.
+1. *Netz und Fernzugang:* hapax3 (vorhanden), Switch, Glasfaser + SFP,
+   Steckdosenleisten, Kabel. Nutzen sofort, auch ohne Server.
+2. *Server Kern:* Board, CPU, RAM, Netzteil, Gehäuse, USV,
+   Daten-SSDs (Systemplatten vorhanden), Backup-Platten.
+3. *Arbeitsplätze:* RAM-Aufrüstung, Tastaturen, Mäuse, DP-HDMI-Kabel,
+   USB-Hub.
+4. *Unterricht/Konferenz:* Webcam, Lautsprecher, Toslink.
+
+* Technische Schulden im nixos-Repo (Kurzfassung)
+Im Detail sind sie in Phase 0 und 1b eingeplant.
+- Firewall auf mkuu1 aus; Host im Schüler-VLAN erreichbar
+- NFS =/home= =rw,no_root_squash= für das ganze /24 (fremder Laptop mit
+  Root = Zugriff auf alle Homes). Langfristig NFSv4 + Kerberos oder
+  wenigstens Exporte nur für registrierte TC-Adressen
+- sssd-Konfiguration dreifach dupliziert, zweimal mit Admin-Bind
+- lldap-Container läuft mit =DynamicUser=false=, =User=root=
+  (Workaround). Sauber lösen, wenn das Secret-Handling umgebaut wird
+- =boot.zfs.forceImportRoot=-Warnung (Default ändert sich mit 26.11)
+- =provision-staff.sh= nutzt =tank/data/staff=, disko kennt nur
+  =zroot= → Pool-Namen in Doku, disko und Skripten vereinheitlichen
+  (=disaster_recovery.org= spricht noch von =rpool=/=tank=)
+- =README.org= beschreibt die Struktur unvollständig (keine Hosts
+  außer mkuu1)
+
+* Risiken
+| Risiko                                              | Gegenmaßnahme                                                   |
+|-----------------------------------------------------+-----------------------------------------------------------------|
+| Bus-Faktor 1 (Axel)                                 | handover.org; zweite Person mit sops-Schlüssel und GitHub-Owner |
+| Finanzierung bleibt aus                             | Ausbaustufen; Stufe 1 nützt allein                               |
+| Bestandsrechner taugen nicht für Netboot            | Test vor Ort (E2) vor jedem Kauf                                 |
+| Ein Pilot vor Ort verwaist nach der Abreise         | Kein Pilot ohne Ansprechperson und USV (E2)                      |
+| Echte Daten rutschen später in öffentliche Repos    | =.gitignore=, Leitplanken, Einwilligungen vor dem ersten Foto    |
+| Hetzner-Port-25-Sperre verzögert Mail               | Antrag früh stellen; Mail ist für die Reise nicht nötig          |
+| Fernwartung über LTE/CGNAT instabil                 | Messen vor Ort; Heartbeat; Notfallplan in onsite.org             |
+
+* Offene Fragen an Axel
+- Wo steht hapax3 heute, und ist er schon konfiguriert?
+- Welcher Futro S740 ist frei für den Testkoffer (früherer mkuu1)? Oder
+  lieber der Laptop?
+- Gibt es beim Zukunft bauen e.V. eine Datenschutz-Ansprechperson?
+- Bleiben RDP-Desktops (students-Container) ein Ziel, oder ist der
+  lokale Client jetzt die Architektur? (E4)
+- Ist der Neubau fertig, und ist die 400-m-Strecke schon geplant?
