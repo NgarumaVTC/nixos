@@ -239,6 +239,7 @@ set www disabled=yes
 set www-ssl disabled=yes
 set api disabled=yes
 set api-ssl disabled=yes
+set reverse-proxy disabled=yes
 set ssh address=172.20.0.0/24,172.20.200.0/24
 set winbox address=172.20.0.0/24,172.20.200.0/24
 
