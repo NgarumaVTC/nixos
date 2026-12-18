@@ -26,6 +26,11 @@
     supportedFilesystems = [ "zfs" ];
     zfs.forceImportAll = true;      # homes-Pool hatte fremden hostid nach Installer-Import
     zfs.extraPools = [ "homes" ];   # Schüler-Homes auf separatem Pool (sdd)
+    # Bristol-Ridge-APU (MSI A320M GRENADE): amdgpu erkennt den Monitor am
+    # HDMI nicht (alle Connectoren "disconnected"), die Konsole wird schwarz.
+    # Ohne amdgpu bleibt das Firmware-Framebuffer stehen. Die GPU braucht der
+    # Server nicht (Schüler-Desktops per RDP mit Software-Rendering).
+    blacklistedKernelModules = [ "amdgpu" "radeon" ];
   };
 
   # 2. Netzwerk (Routing & Bridge)
