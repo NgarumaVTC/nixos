@@ -3,9 +3,12 @@
 # Soll-Konfiguration nach KaziLab/network.org und KaziLab/implementation.org,
 # Phase 1 (1.1–1.6). Adressen wie in common/network.nix (SPoT).
 #
-#   ether5        WAN: DHCP-Client am Airtel-LTE-Modem (CGNAT), Masquerade
-#   ether1        Trunk zum Schul-Switch: VLAN1 untagged, 89 + 90 tagged, PoE aus
-#   ether2–4      Admin 172.20.0.0/24 untagged (ether2 = Notzugang)
+# Ports wie am Gerät beschriftet (Trunk, Trunk, mgmt, student90, uplink):
+#   ether1        Trunk: VLAN1 untagged, 89 + 90 tagged, PoE aus
+#   ether2        Trunk: wie ether1 (zweiter Switch / Gebäude)
+#   ether3        mgmt: Admin 172.20.0.0/24 untagged = Notzugang
+#   ether4        student90: Access VLAN90 (Thin Client direkt am Router)
+#   ether5        uplink: WAN, DHCP-Client am Airtel-LTE-Modem (CGNAT), Masquerade
 #   wifi1 (5G)    NgarumaAdmin    -> Admin 172.20.0.0/24
 #   wifi-teachers NgarumaTeachers -> VLAN89 172.20.89.0/24 (virtuell auf wifi1)
 #   wifi2 (2,4G)  NgarumaStudents -> 172.20.91.0/24, NICHT in der Bridge,
@@ -27,9 +30,10 @@
 #        /import file-name=hapax3.rsc dry-run verbose=yes
 #        /system reset-configuration no-defaults=yes keep-users=yes \
 #            run-after-reset=hapax3.rsc
-#   4. Danach Zugang über ether2 (172.20.0.1, DHCP) oder über WireGuard.
+#   4. Danach Zugang über ether3 (172.20.0.1, DHCP) oder über WireGuard.
 #
 # Stellen mit PRÜFEN sind auf echter Hardware noch nicht verifiziert.
+# Verifiziert 2026-12-18: wifi1 = 5 GHz, wifi2 = 2,4 GHz (defconf-Ausgabe).
 
 :delay 5s
 
@@ -61,7 +65,7 @@
 set [ find default-name=ether1 ] poe-out=off
 
 # --- WLAN --------------------------------------------------------------------
-# PRÜFEN: wifi1 = 5 GHz, wifi2 = 2,4 GHz beim hAP ax3; Ländername in RouterOS.
+# country=Tanzania und :rndstr auf dem Gerät geprüft (2026-12-18).
 {
     :global hapax3Secret
     :local pAdmin    [$hapax3Secret "wifi-admin.txt"]
@@ -103,16 +107,16 @@ set [ find default-name=ether1 ] poe-out=off
 add name=bridge pvid=1 vlan-filtering=yes comment="Schule: VLAN1 untagged = Admin"
 
 /interface bridge port
-add bridge=bridge interface=ether1 pvid=1 comment="Trunk Schul-Switch (1 untagged, 89/90 tagged)"
-add bridge=bridge interface=ether2 pvid=1 frame-types=admit-only-untagged-and-priority-tagged comment="Admin / Notzugang"
-add bridge=bridge interface=ether3 pvid=1 frame-types=admit-only-untagged-and-priority-tagged comment=Admin
-add bridge=bridge interface=ether4 pvid=1 frame-types=admit-only-untagged-and-priority-tagged comment=Admin
+add bridge=bridge interface=ether1 pvid=1 comment="Trunk (1 untagged, 89/90 tagged)"
+add bridge=bridge interface=ether2 pvid=1 comment="Trunk (1 untagged, 89/90 tagged)"
+add bridge=bridge interface=ether3 pvid=1 frame-types=admit-only-untagged-and-priority-tagged comment="mgmt / Notzugang"
+add bridge=bridge interface=ether4 pvid=90 frame-types=admit-only-untagged-and-priority-tagged comment=student90
 add bridge=bridge interface=wifi1 pvid=1 comment=NgarumaAdmin
 add bridge=bridge interface=wifi-teachers pvid=89 comment=NgarumaTeachers
 
 /interface bridge vlan
-add bridge=bridge vlan-ids=89 tagged=bridge,ether1 untagged=wifi-teachers comment=Teachers
-add bridge=bridge vlan-ids=90 tagged=bridge,ether1 comment="Students wired"
+add bridge=bridge vlan-ids=89 tagged=bridge,ether1,ether2 untagged=wifi-teachers comment=Teachers
+add bridge=bridge vlan-ids=90 tagged=bridge,ether1,ether2 untagged=ether4 comment="Students wired"
 
 /interface vlan
 add interface=bridge name=vlan89-teachers vlan-id=89
