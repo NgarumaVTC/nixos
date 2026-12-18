@@ -3,6 +3,16 @@
 
 * Architektur
 
+** TODO [#B] Thin Clients: MACs in network.nix korrigieren + Uhrzeit
+Stand 2026-12-18: Netboot funktioniert (Futro S720, BIOS-PXE über hapax3 →
+web01 → mkuu1, Greeter erscheint). Offen:
+- Der S720 an hapax3 ether4 hat MAC =90:1B:0E:3D:7A:58= → als =tc01=
+  (172.20.90.100) eintragen, Lease auf hapax3 nachziehen (routeros/hapax3.rsc).
+- =tc90151= trägt die MAC von mkuu1 (=30:9C:23:DB:3F:41=) — falsch; entfernen,
+  bis der S740 da ist.
+- Uhr des Clients springt (=up ???? days=, falsche Zeit): NTP vom Router
+  (172.20.90.1) und Zeitzone im Client-Image prüfen; stört sonst LDAP/Kerberos.
+
 ** TODO [#A] hapax3: Uplink für die Generalprobe (KW 3) klären + WLAN-Passphrasen
 Die Generalprobe hängt hapax3 „am Handy-Hotspot“ (PLAN-2027.org). Offen ist,
 wie: wifi im station-Modus (Client des Hotspots) oder USB-Tethering am
