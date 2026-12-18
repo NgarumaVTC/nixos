@@ -78,7 +78,7 @@ set [ find default-name=ether1 ] poe-out=off
     :if ($offStudents) do={ :set pStudents [:rndstr length=32] }
 
     /interface wifi channel
-    add name=ch-5g band=5ghz-ax width=20/40/80mhz
+    add name=ch-5g band=5ghz-ax width=20/40/80mhz frequency=5180,5200,5220,5240 comment="Kanal 36-48: kein DFS (keine Radar-Wartezeit)"
     add name=ch-2g band=2ghz-ax width=20mhz comment="20 MHz: Reichweite durch Lehmwände"
 
     /interface wifi datapath
