@@ -119,10 +119,18 @@ bleiben veraltet. Lösung: systemd path-Unit die auf Änderungen in
 /boot/loader/loader.conf reagiert und dann rsync auf die anderen beiden
 ESP-Partitionen ausführt.
 
-** TODO [#B] Futro S720: Reboot funktioniert nicht
+** TODO [#A] Futro S720: weder Reboot noch Ausschalten funktionieren
 reboot=efi/pci/bios/triple alle getestet, keiner funktioniert.
 Vermutlich BIOS-Bug. Workaround: Strom aus/ein (kein lokaler State bei Diskless).
 Für Server-Einsatz (kurt, S740) muss das gelöst werden.
+
+2026-12-18: Auch =systemctl poweroff= (Netboot-Client, MAC 90:1B:0E:3D:7A:58)
+schaltet nicht ganz aus — das System fährt herunter (kein Ping mehr), das
+Gerät bleibt aber an. Ärgerlich im Schulbetrieb: 20 Thin Clients, die abends
+weiterlaufen, oder Schüler, die den Stecker ziehen. Ansätze: BIOS-Update,
+ACPI-Einstellungen im BIOS (S5/ErP), Kernel-Parameter =acpi=force= /
+=reboot=acpi=, NIC-Treiber vor dem Abschalten entladen (r8169 hält das Board
+manchmal wach). Hängt vermutlich mit dem Reboot-Bug zusammen.
 
 ** TODO [#C] UEFI/BIOS-Dualität skaliert nicht
 DHCP-Match auf hapax3 ist per-MAC (lease-bound option-set). Skaliert
