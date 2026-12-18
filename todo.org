@@ -3,6 +3,13 @@
 
 * Architektur
 
+** TODO [#A] hapax3: Uplink für die Generalprobe (KW 3) klären + WLAN-Passphrasen
+Die Generalprobe hängt hapax3 „am Handy-Hotspot“ (PLAN-2027.org). Offen ist,
+wie: wifi im station-Modus (Client des Hotspots) oder USB-Tethering am
+USB-Port. Beides fehlt in routeros/hapax3.rsc. Außerdem vor der Reise die
+drei Passphrase-Dateien auf das Gerät legen (wifi-admin.txt,
+wifi-teachers.txt, wifi-students.txt), sonst bleiben die WLANs aus.
+
 ** TODO [#B] Single Point of Failure
 ngarumavtc1 ist alles: Hypervisor, Netboot-Server, LDAP, Storage, Web.
 Server stirbt → ganze Schule offline. Für Tansania mit ggf. instabilem
