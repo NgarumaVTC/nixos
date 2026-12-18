@@ -9,8 +9,10 @@
 #   ether3        mgmt: Admin 172.20.0.0/24 untagged = Notzugang
 #   ether4        student90: Access VLAN90 (Thin Client direkt am Router)
 #   ether5        uplink: WAN, DHCP-Client am Airtel-LTE-Modem (CGNAT), Masquerade
-#   wifi1 (5G)    NgarumaAdmin    -> Admin 172.20.0.0/24
-#   wifi-teachers NgarumaTeachers -> VLAN89 172.20.89.0/24 (virtuell auf wifi1)
+#   wifi1 (5G)    NgarumaTeachers -> VLAN89 172.20.89.0/24
+#                 Kein Admin-WLAN (Entscheidung 2026-12-18): ein WLAN-Passwort
+#                 spricht sich herum, das Admin-Netz darf alles. Admin nur per
+#                 Kabel an ether3 oder per WireGuard.
 #   wifi2 (2,4G)  NgarumaStudents -> 172.20.91.0/24, NICHT in der Bridge,
 #                 Client-Isolation, 20 MHz
 #   VLAN90        Schüler kabelgebunden 172.20.90.0/24 (Thin Clients, PXE)
@@ -18,7 +20,7 @@
 #
 # Dieses Repo ist ÖFFENTLICH: keine Passphrasen, keine Private Keys hier.
 # Sie liegen als Dateien auf dem Gerät und werden beim Einspielen gelesen:
-#   wifi-admin.txt, wifi-teachers.txt, wifi-students.txt   (je eine Zeile)
+#   wifi-teachers.txt, wifi-students.txt   (je eine Zeile)
 #   wg-lango.key   (Private Key; fehlt er, erzeugt RouterOS einen neuen,
 #                   dann den Public Key in common/network.nix nachtragen)
 # Fehlt eine Passphrase-Datei, bleibt das betreffende WLAN abgeschaltet.
@@ -68,13 +70,10 @@ set [ find default-name=ether1 ] poe-out=off
 # country=Tanzania und :rndstr auf dem Gerät geprüft (2026-12-18).
 {
     :global hapax3Secret
-    :local pAdmin    [$hapax3Secret "wifi-admin.txt"]
     :local pTeachers [$hapax3Secret "wifi-teachers.txt"]
     :local pStudents [$hapax3Secret "wifi-students.txt"]
-    :local offAdmin    ([:len $pAdmin] < 8)
     :local offTeachers ([:len $pTeachers] < 8)
     :local offStudents ([:len $pStudents] < 8)
-    :if ($offAdmin)    do={ :set pAdmin    [:rndstr length=32] }
     :if ($offTeachers) do={ :set pTeachers [:rndstr length=32] }
     :if ($offStudents) do={ :set pStudents [:rndstr length=32] }
 
@@ -86,19 +85,16 @@ set [ find default-name=ether1 ] poe-out=off
     add name=dp-isolated client-isolation=yes comment="Schüler-WLAN: Clients sehen sich nicht"
 
     /interface wifi security
-    add name=sec-admin    authentication-types=wpa2-psk,wpa3-psk passphrase=$pAdmin
     add name=sec-teachers authentication-types=wpa2-psk,wpa3-psk passphrase=$pTeachers
     add name=sec-students authentication-types=wpa2-psk passphrase=$pStudents
 
     /interface wifi configuration
-    add name=cfg-admin    mode=ap ssid=NgarumaAdmin    country=Tanzania channel=ch-5g security=sec-admin
     add name=cfg-teachers mode=ap ssid=NgarumaTeachers country=Tanzania channel=ch-5g security=sec-teachers
     add name=cfg-students mode=ap ssid=NgarumaStudents country=Tanzania channel=ch-2g security=sec-students \
         datapath=dp-isolated
 
     /interface wifi
-    set [ find default-name=wifi1 ] configuration=cfg-admin disabled=$offAdmin
-    add name=wifi-teachers master-interface=wifi1 configuration=cfg-teachers disabled=$offTeachers
+    set [ find default-name=wifi1 ] configuration=cfg-teachers disabled=$offTeachers
     set [ find default-name=wifi2 ] configuration=cfg-students disabled=$offStudents
 }
 
@@ -111,11 +107,10 @@ add bridge=bridge interface=ether1 pvid=1 comment="Trunk (1 untagged, 89/90 tagg
 add bridge=bridge interface=ether2 pvid=1 comment="Trunk (1 untagged, 89/90 tagged)"
 add bridge=bridge interface=ether3 pvid=1 frame-types=admit-only-untagged-and-priority-tagged comment="mgmt / Notzugang"
 add bridge=bridge interface=ether4 pvid=90 frame-types=admit-only-untagged-and-priority-tagged comment=student90
-add bridge=bridge interface=wifi1 pvid=1 comment=NgarumaAdmin
-add bridge=bridge interface=wifi-teachers pvid=89 comment=NgarumaTeachers
+add bridge=bridge interface=wifi1 pvid=89 comment=NgarumaTeachers
 
 /interface bridge vlan
-add bridge=bridge vlan-ids=89 tagged=bridge,ether1,ether2 untagged=wifi-teachers comment=Teachers
+add bridge=bridge vlan-ids=89 tagged=bridge,ether1,ether2 untagged=wifi1 comment=Teachers
 add bridge=bridge vlan-ids=90 tagged=bridge,ether1,ether2 untagged=ether4 comment="Students wired"
 
 /interface vlan
