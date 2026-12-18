@@ -36,7 +36,7 @@
 /system identity set name=hapax3
 /user set [ find name=admin ] disabled=yes
 :if ([:len [/user ssh-keys find user=ramge]] = 0) do={
-    /user ssh-keys add user=ramge key="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIsxiVYNp+LHETdBg14rYMaS13FJHa/29sD3PlLRglrn ramge"
+    /user ssh-keys add user=ramge key="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF7hZEwE6fYUWZpqz7a/NYEnC/72e2/4VAvoPA3FxaWo ramge"
 }
 /system clock set time-zone-name=Africa/Dar_es_Salaam
 /system ntp client set enabled=yes servers=pool.ntp.org
