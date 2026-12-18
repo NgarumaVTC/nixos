@@ -34,14 +34,11 @@
     zfs.forceImportRoot = false;  # Neuinstallation: Default ab 26.11
   };
 
-  # Netz: homelab-LAN, getaggtes VLAN10 auf eno1 (hex ether3 ist ein Trunk).
+  # Netz: homelab-LAN, ungetaggt (hex ether3 ist Access-Port VLAN10; als
+  # Trunk scheiterte nixos-anywhere, dessen Installer kein VLAN spricht).
   # DHCP vom homelab-Router; die feste Lease hängt an der MAC von eno1.
   networking.useDHCP = false;
-  networking.vlans.vlan10 = {
-    id = 10;
-    interface = "eno1";
-  };
-  networking.interfaces.vlan10.useDHCP = true;
+  networking.interfaces.eno1.useDHCP = true;
 
   services.zfs.autoScrub.enable = true;
   services.zfs.trim.enable = true;
