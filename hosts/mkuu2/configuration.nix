@@ -21,7 +21,13 @@ in
     ./hardware-configuration.nix
     ./disko.nix
     ../../common/default.nix
+    ./web.nix
   ];
+
+  sops = {
+    defaultSopsFile = ../../secrets/mkuu2.yaml;
+    age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+  };
 
   system.stateVersion = "26.05";
 

@@ -99,7 +99,7 @@ in
   # Notweg ohne WG: Hetzner-Rescue (SSH-Key) oder Konsole (root-Passwort).
   # Forwarding default drop; Admin-Peers (.100–.127) dürfen überall hin,
   # ins Internet per Masquerade (Full-Tunnel). Site-Peer rb5009 (.4) nur
-  # innerhalb des Tunnels. DNAT an mkuu2 folgt in Phase 3.
+  # innerhalb des Tunnels. DNAT 80/443 an mkuu2 (Phase 4).
   networking.nftables.enable = true;
   networking.firewall = {
     enable = true;
@@ -114,12 +114,21 @@ in
       # mkuu2: Default-Route über lango1 → Internet (Masquerade). Zu den
       # Schul-LANs erst gezielt, wenn es gebraucht wird (Backup-Pull o. ä.).
       iifname "wg0" oifname "enp1s0" ip saddr ${net.wg.peers.mkuu2.ip} accept
+      # Internet → mkuu2 (DNAT) lässt networking.nat selbst durch
+      # („ct status dnat accept“), nur für die forwardPorts.
     '';
   };
   networking.nat = {
     enable = true;
     externalInterface = "enp1s0";
     internalInterfaces = [ "wg0" ];
+    # DNAT OHNE Source-NAT an mkuu2 (Antworten gehen über dessen
+    # Default-Route wg0 zurück). Web seit Phase 4, Mail folgt in Phase 5.
+    forwardPorts = map (port: {
+      sourcePort = port;
+      destination = "${net.wg.peers.mkuu2.ip}:${toString port}";
+      proto = "tcp";
+    }) [ 80 443 ];
   };
 
   # --- Zugang ---

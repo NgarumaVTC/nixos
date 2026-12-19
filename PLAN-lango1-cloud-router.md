@@ -186,7 +186,9 @@ Host-Key: `secrets/hostkeys/lango1.yaml` (nur Ngaruma-Admin-Key).
 ### Phase 0: Vorbereitung (ohne Server)
 - [x] Hetzner: Projekt „NgarumaVTC“ (2026-12-19; lango1 samt Primary IPs und
       Zone ngarumavtc.org aus „Default“ transferiert, pub bleibt dort)
-- [ ] Hetzner DNS: API-Token für die Zone ngarumavtc.org → sops
+- [x] Hetzner DNS: Zone ngarumavtc.org in eigenem Projekt „NgarumaVTC-DNS“
+      (Cloud-Tokens gelten pro Projekt; so kann der ACME-Token auf mkuu2
+      lango1 nicht anfassen). Token „mkuu2-acme“ (R/W) in secrets/mkuu2.yaml
 - [x] `flake.nix`: Input `disko`, `nixosConfigurations.lango1` (+ `mkuu2`)
 - [x] `common/network.nix`: lango1, mkuu2, `wg`-Block (Public Keys folgen in Phase 2)
 - [x] (lango1, 2026-12-19) Host-SSH-Keys für lango1 und mkuu2 lokal erzeugen → `ssh-to-age` →
@@ -203,7 +205,7 @@ Host-Key: `secrets/hostkeys/lango1.yaml` (nur Ngaruma-Admin-Key).
 - [x] Installiert per `install-from-debian.sh` (NixOS 26.11, 2026-12-19)
 - [ ] Hetzner-Konsole testen: Login als root mit Passwort
 - [x] `rebuild-lango1.sh` (über wg0, Host-Key aus network.nix)
-- [ ] DNS: `lango1.ngarumavtc.org` A/AAAA
+- [x] DNS: `lango1.ngarumavtc.org` A (kein AAAA, s. IPv6-Entscheidung)
 
 ### Phase 2: WireGuard-Hub
 - [x] wg0 auf lango1, Peers aus `network.nix` (Peer ohne publicKey wird übersprungen)
@@ -239,13 +241,19 @@ Host-Key: `secrets/hostkeys/lango1.yaml` (nur Ngaruma-Admin-Key).
       172.19.0.0/16 bleibt direkt über die DMZ
 - [x] Prüfen: `curl ifconfig.me` auf mkuu2 zeigt 5.222.62.146, SSH aus
       dem Homelab-LAN geht weiter
-- [ ] DNAT 80/443 auf lango1 aktivieren, 80/443 in der Hetzner-Firewall öffnen
+- [x] DNAT 80/443 auf lango1 aktiv, 80/443 in der Hetzner-Firewall offen (2026-12-19)
 
 ### Phase 4: Web + TLS auf mkuu2
-- [ ] ACME DNS-01 Wildcard `*.ngarumavtc.org` + Apex
-- [ ] nginx mit Lockdown-Modul, www + intern
-- [ ] Außentest über das Mobilnetz (Lehre aus pub: nicht aus dem LAN
-      testen)
+- [x] ACME DNS-01 Wildcard `*.ngarumavtc.org` + Apex (lego `hetzner`
+      spricht die Cloud-API; LE YE2, erste Ausstellung 2026-12-19)
+- [x] nginx mit Lockdown (`hosts/mkuu2/web.nix`): Catch-all, public/internal-
+      Listen mit Assertion; www = Platzhalter, Apex → 301 www; A-Records @/www
+- [x] Test über die öffentliche IP (homelab → Internet → lango1): 200/301,
+      mkuu2 sieht die echte Client-IP
+- [ ] Außentest über das Mobilnetz (Lehre aus pub)
+- [ ] Inhalt für www (bisher „Coming soon“)
+- Hinweis: networking.nat legt für WG-Peers → 172.20.200.3:80/443 ein
+  Hairpin-SNAT an (Quelle wird 172.20.200.1); intern bleibt es 172.20/16.
 
 ### Phase 5: Mail auf mkuu2
 - [ ] Antrag auf Freischaltung von Port 25/465 bei Hetzner (sobald möglich)
