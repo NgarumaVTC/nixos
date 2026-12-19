@@ -28,7 +28,7 @@ in
     ../../users/ramge/nixos.nix
   ];
 
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 
   networking.hostName = "lango1";
   networking.hostId = "8b9bc481";  # sha256("lango1")[:8]
