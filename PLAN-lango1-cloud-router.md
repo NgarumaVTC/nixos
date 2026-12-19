@@ -251,7 +251,11 @@ Host-Key: `secrets/hostkeys/lango1.yaml` (nur Ngaruma-Admin-Key).
 - [x] Test über die öffentliche IP (homelab → Internet → lango1): 200/301,
       mkuu2 sieht die echte Client-IP
 - [x] Außentest über das Mobilnetz (2026-12-19, Handy: lädt)
-- [ ] Inhalt für www (bisher „Coming soon“)
+- [x] Inhalt für www (2026-12-19): Start (englisch, „nicht offiziell“),
+      Impressum/Datenschutz (deutsch), /math/ (ngaruma-math-sync baut alle 15 min
+      aus NgarumaVTC/math; math.ngarumavtc.org → 301, GitHub Pages gelöscht),
+      /intern/ (Basic-Auth, Konten per `scripts/intern-user.sh`, Dateien per
+      `rsync -rt --chmod=D2750,F640 <quelle>/ ramge@172.19.96.21:/var/lib/ngaruma-intern/`)
 - Hinweis: networking.nat legt für WG-Peers → 172.20.200.3:80/443 ein
   Hairpin-SNAT an (Quelle wird 172.20.200.1); intern bleibt es 172.20/16.
 

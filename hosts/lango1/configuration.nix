@@ -133,6 +133,10 @@ in
 
   # --- Zugang ---
   # SSH nur per Key; erreichbar nur über wg0 (s. Firewall).
+  # Abgewiesene Verbindungen (logRefusedConnections) landen im Journal; die
+  # Datenschutzerklärung auf www.ngarumavtc.org verspricht 14 Tage.
+  services.journald.settings.Journal.MaxRetentionSec = "14day";
+
   services.openssh = {
     enable = true;
     openFirewall = false;  # nur wg0, s. networking.firewall.interfaces

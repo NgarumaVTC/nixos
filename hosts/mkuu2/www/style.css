@@ -1,0 +1,59 @@
+/* Latin Modern Roman aus lmodern (web.nix kopiert die OTFs nach /_site/fonts). */
+@font-face {
+  font-family: "Latin Modern Roman";
+  src: url("/_site/fonts/lmroman10-regular.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Latin Modern Roman";
+  src: url("/_site/fonts/lmroman10-bold.otf") format("opentype");
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Latin Modern Roman";
+  src: url("/_site/fonts/lmroman10-italic.otf") format("opentype");
+  font-weight: normal;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --fg: #111;
+  --bg: #fdfdfb;
+  --muted: #666;
+  --link: #1a4f8b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #e8e8e4;
+    --bg: #000;
+    --muted: #999;
+    --link: #8ab4e8;
+  }
+}
+
+html { font-size: 112.5%; }
+body {
+  margin: 0;
+  padding: 3rem 16px;
+  color: var(--fg);
+  background: var(--bg);
+  font-family: "Latin Modern Roman", "CMU Serif", serif;
+  line-height: 1.45;
+}
+main, footer { max-width: 36rem; margin: 0 auto; }
+h1 { font-weight: normal; font-size: 2rem; margin: 0 0 1.5rem; }
+h2 { font-weight: bold; font-size: 1.1rem; margin: 2rem 0 0.5rem; }
+.back { margin: 0 0 2rem; font-size: 0.9rem; }
+.notice { border-left: 3px solid var(--muted); padding: 0.2rem 0 0.2rem 1rem; margin: 0 0 2rem; }
+.stand { margin-top: 2rem; color: var(--muted); font-size: 0.9rem; }
+code { font-size: 0.9em; }
+ul { padding-left: 1.2rem; }
+li { margin: 0.3rem 0; }
+a { color: var(--link); text-decoration-thickness: 0.06em; text-underline-offset: 0.15em; }
+footer { margin-top: 4rem; color: var(--muted); font-size: 0.85rem; }
+footer a { color: var(--muted); }
