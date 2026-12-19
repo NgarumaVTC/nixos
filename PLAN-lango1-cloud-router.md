@@ -226,7 +226,7 @@ Host-Key: `secrets/hostkeys/lango1.yaml` (nur Ngaruma-Admin-Key).
 - [ ] BIOS: nach Stromausfall automatisch einschalten (AC Power Recovery) —
       bootet bisher NICHT von selbst; hängt am Shelly homelab (mit kurt +
       rb5009), also nie über den Shelly testen (homelab/todo.org)
-- [ ] homelab-Flake: `hosts/schoenfinkel` entfernen, Secrets
+- [x] (2026-12-19) homelab-Flake: `hosts/schoenfinkel` entfernen, Secrets
       `secrets/schoenfinkel.yaml` und den sops-Key austragen; den
       keyfreq-Shipper prüfen; `ansible/inventory.yml` und bestand.org
       anpassen
