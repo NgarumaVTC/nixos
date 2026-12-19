@@ -250,7 +250,7 @@ Host-Key: `secrets/hostkeys/lango1.yaml` (nur Ngaruma-Admin-Key).
       Listen mit Assertion; www = Platzhalter, Apex → 301 www; A-Records @/www
 - [x] Test über die öffentliche IP (homelab → Internet → lango1): 200/301,
       mkuu2 sieht die echte Client-IP
-- [ ] Außentest über das Mobilnetz (Lehre aus pub)
+- [x] Außentest über das Mobilnetz (2026-12-19, Handy: lädt)
 - [ ] Inhalt für www (bisher „Coming soon“)
 - Hinweis: networking.nat legt für WG-Peers → 172.20.200.3:80/443 ein
   Hairpin-SNAT an (Quelle wird 172.20.200.1); intern bleibt es 172.20/16.
