@@ -66,17 +66,64 @@ in
     routes = [ { Gateway = "fe80::1"; } ];
   };
 
-  # --- Firewall: Phase 1 nur SSH; WG, DNAT und Forwarding folgen in Phase 2 ---
+  # --- WireGuard-Hub (Phase 2) ---
+  # Peers aus common/network.nix; ein Peer ohne publicKey wird übersprungen
+  # (hapax3/mkuu2 kommen dazu, sobald ihre Keys feststehen).
+  # RouteTable=main legt für jede AllowedIPs eine Route an (Schul-LANs hinter hapax3).
+  sops.secrets.wg_private_key = {
+    owner = "systemd-network";
+    group = "systemd-network";
+    mode = "0400";
+  };
+  systemd.network.netdevs."20-wg0" = {
+    netdevConfig = { Kind = "wireguard"; Name = "wg0"; };
+    wireguardConfig = {
+      PrivateKeyFile = config.sops.secrets.wg_private_key.path;
+      ListenPort = net.wg.port;
+      RouteTable = "main";
+    };
+    wireguardPeers = lib.mapAttrsToList (_: p: {
+      PublicKey = p.publicKey;
+      AllowedIPs = [ "${p.ip}/32" ] ++ (p.routes or [ ]);
+    }) (lib.filterAttrs (n: p: n != "lango1" && p ? publicKey) net.wg.peers);
+  };
+  systemd.network.networks."20-wg0" = {
+    matchConfig.Name = "wg0";
+    address = [ "${net.wg.peers.lango1.ip}/24" ];
+  };
+
+  boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
+
+  # --- Firewall ---
+  # Eingehend: WireGuard öffentlich, SSH nur über wg0 (seit 2026-12-19).
+  # Notweg ohne WG: Hetzner-Rescue (SSH-Key) oder Konsole (root-Passwort).
+  # Forwarding default drop; Admin-Peers (.100–.127) dürfen überall hin,
+  # ins Internet per Masquerade (Full-Tunnel). Site-Peer rb5009 (.4) nur
+  # innerhalb des Tunnels. DNAT an mkuu2 folgt in Phase 3.
   networking.nftables.enable = true;
   networking.firewall = {
     enable = true;
-    allowedTCPPorts = [ 22 ];
+    allowedUDPPorts = [ net.wg.port ];
+    interfaces.wg0.allowedTCPPorts = [ 22 ];
+    filterForward = true;
+    extraForwardRules = ''
+      # MSS-Clamping (Lehre von pub), wirkt in beide Richtungen
+      tcp flags syn tcp option maxseg size set rt mtu
+      iifname "wg0" ip saddr 172.20.200.100-172.20.200.127 accept
+      iifname "wg0" oifname "wg0" ip saddr ${net.wg.peers.rb5009.ip} accept
+    '';
+  };
+  networking.nat = {
+    enable = true;
+    externalInterface = "enp1s0";
+    internalInterfaces = [ "wg0" ];
   };
 
   # --- Zugang ---
-  # Phase 1: SSH öffentlich, nur per Key. Nach WG-Verifikation nur auf wg0.
+  # SSH nur per Key; erreichbar nur über wg0 (s. Firewall).
   services.openssh = {
     enable = true;
+    openFirewall = false;  # nur wg0, s. networking.firewall.interfaces
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
@@ -114,6 +161,7 @@ in
     };
   };
   documentation.enable = false;
+  environment.systemPackages = [ pkgs.wireguard-tools ];
 
   time.timeZone = "Europe/Berlin";
   i18n.defaultLocale = "en_US.UTF-8";

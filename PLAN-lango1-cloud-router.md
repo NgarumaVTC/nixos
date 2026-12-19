@@ -35,7 +35,8 @@ ersetzt das.
 | Dateisystem     | mkuu2 ZFS per disko; lango1 ext4 + zram (kein ZFS, s. unten)       |
 | mkuu2           | schoenfinkel (Futro S740), physisch, eigener Host                  |
 | VPN-Topologie   | lango1 ist eigener Hub, keine Kopplung an pub                      |
-| Homelab-Anbindung | mkuu2 wählt sich *selbst* bei lango1 ein, wapac wird nicht angefasst |
+| Homelab-Anbindung | mkuu2 wählt sich *selbst* bei lango1 ein; Admin-Zugang aus dem Homelab über rb5009 (Site-Peer .4, nur VLAN10) |
+| mkuu2-Netz      | eigene DMZ VLAN96 auf rb5009: Homelab → mkuu2 ja, mkuu2 → Homelab nur Antworten (Entscheidung 2026-12-19) |
 | DNS             | Hetzner DNS (Zone existiert, NS = hydrogen/oxygen/helium)          |
 | TLS             | Wildcard `*.ngarumavtc.org` per ACME DNS-01 auf mkuu2              |
 | Mail            | simple-nixos-mailserver auf mkuu2, Ein- und Ausgang über lango1    |
@@ -59,6 +60,7 @@ Homelab (172.19.0.0/16, 10.200.200.0/24).
 | lango1 (Hub)    | 172.20.200.1    | –                                               |
 | hapax3 (Schule) | 172.20.200.2    | 172.20.200.2, 172.20.0.0/24, .89.0/24, .90.0/24 |
 | mkuu2 (Homelab) | 172.20.200.3    | 172.20.200.3/32                                 |
+| rb5009 (Site)   | 172.20.200.4    | 172.20.200.4/32 (Homelab maskiert dahinter)     |
 | Admin-Laptop    | 172.20.200.100+ | eigene /32                                      |
 | Admin-Handy     | 172.20.200.110+ | eigene /32                                      |
 
@@ -182,7 +184,8 @@ Host-Key: `secrets/hostkeys/lango1.yaml` (nur Ngaruma-Admin-Key).
 ## Phasen
 
 ### Phase 0: Vorbereitung (ohne Server)
-- [ ] Hetzner: Projekt „NgarumaVTC“ anlegen (getrennt von pub), SSH-Key
+- [x] Hetzner: Projekt „NgarumaVTC“ (2026-12-19; lango1 samt Primary IPs und
+      Zone ngarumavtc.org aus „Default“ transferiert, pub bleibt dort)
 - [ ] Hetzner DNS: API-Token für die Zone ngarumavtc.org → sops
 - [x] `flake.nix`: Input `disko`, `nixosConfigurations.lango1` (+ `mkuu2`)
 - [x] `common/network.nix`: lango1, mkuu2, `wg`-Block (Public Keys folgen in Phase 2)
@@ -199,16 +202,20 @@ Host-Key: `secrets/hostkeys/lango1.yaml` (nur Ngaruma-Admin-Key).
 - [x] ~~nixos-anywhere~~ und ~~NixOS-ISO~~ gescheitert (s. Disk-Layout)
 - [x] Installiert per `install-from-debian.sh` (NixOS 26.11, 2026-12-19)
 - [ ] Hetzner-Konsole testen: Login als root mit Passwort
-- [ ] `rebuild-lango1.sh` analog zu `rebuild.sh`
+- [x] `rebuild-lango1.sh` (über wg0, Host-Key aus network.nix)
 - [ ] DNS: `lango1.ngarumavtc.org` A/AAAA
 
 ### Phase 2: WireGuard-Hub
-- [ ] wg0 auf lango1, Peers aus `network.nix`
-- [ ] Admin-Laptop als ersten Peer verbinden, ping 172.20.200.1
-- [ ] sshd nur noch auf 172.20.200.1, Port 22 in der Hetzner-Firewall
-      schließen. Vorher die Konsole testen.
-- [ ] Hetzner Cloud Firewall als zweite Schicht: 25, 80, 443, 465, 587,
-      993, 51820/udp, ICMP
+- [x] wg0 auf lango1, Peers aus `network.nix` (Peer ohne publicKey wird übersprungen)
+- [x] Admin-Laptop mbp2 (.100, homelab `hosts/mbp2/ngaruma-wg.nix`,
+      Split-Tunnel 172.20.0.0/16, Key nur auf dem Gerät)
+- [x] Site-Peer rb5009 (.4, `wg-ngaruma`, Key nur auf dem Gerät): nur
+      homelab-VLAN10 darf hin, maskiert hinter .4, von dort nur Antworten.
+      Solange das Labor steht, nur 172.20.200.0/24 durch den Tunnel.
+- [x] SSH auf lango1 nur über wg0 (Firewall, sshd hört weiter auf allen
+      Adressen). Notweg: Hetzner-Rescue mit SSH-Key; Konsole ungetestet.
+- [x] Hetzner Cloud Firewall „lango1“ als zweite Schicht: vorerst nur
+      51820/udp + ICMP. 80/443 mit Phase 3, 25/465/587/993 mit Phase 5 dazu.
 - [ ] hapax3-Peer vorbereiten (KaziLab/implementation.org §1.6), aktiv
       erst mit dem Router in der Schule
 
@@ -222,14 +229,15 @@ Host-Key: `secrets/hostkeys/lango1.yaml` (nur Ngaruma-Admin-Key).
       `secrets/schoenfinkel.yaml` und den sops-Key austragen; den
       keyfreq-Shipper prüfen; `ansible/inventory.yml` und bestand.org
       anpassen
-- [ ] Netz: vom hex (ether3, nur tagged) direkt an Cudy P3 (frei),
-      VLAN10; DHCP-Reservation auf wapac (Name mkuu2)
+- [ ] Netz: DMZ VLAN96 auf rb5009 (Gateway, Firewall: Homelab-VLAN10 →
+      mkuu2 ja, mkuu2 → Homelab nur Antworten), Access-Port für mkuu2 am
+      hex; DHCP-Reservation (Name mkuu2)
 - [ ] NixOS + ZFS per disko (Single-Disk, GPT-Labels nach Serial-Schema
       `H607820010_p1_esp`, `_p2_zfs`), WG-Client mit Default-Route über
       lango1
 - [ ] Prüfen: `curl ifconfig.me` auf mkuu2 zeigt die lango1-IP, SSH aus
       dem Homelab-LAN geht weiter
-- [ ] DNAT 80/443 auf lango1 aktivieren
+- [ ] DNAT 80/443 auf lango1 aktivieren, 80/443 in der Hetzner-Firewall öffnen
 
 ### Phase 4: Web + TLS auf mkuu2
 - [ ] ACME DNS-01 Wildcard `*.ngarumavtc.org` + Apex
@@ -240,7 +248,7 @@ Host-Key: `secrets/hostkeys/lango1.yaml` (nur Ngaruma-Admin-Key).
 ### Phase 5: Mail auf mkuu2
 - [ ] Antrag auf Freischaltung von Port 25/465 bei Hetzner (sobald möglich)
 - [ ] PTR lango1-IPv4 → `mail.ngarumavtc.org`
-- [ ] DNAT 25/465/587/993 aktivieren
+- [ ] DNAT 25/465/587/993 aktivieren, Ports in der Hetzner-Firewall öffnen
 - [ ] simple-nixos-mailserver, erste Konten, Postmaster-/Abuse-Aliase
 - [ ] MX/SPF/DKIM/DMARC; Test mit mail-tester.com und an Gmail/Outlook
 
