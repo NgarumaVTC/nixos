@@ -26,7 +26,8 @@
                  publicKey = "1PVa+4vz64TSMa0JZo7yeoPAMcXhnyiItYKr6mjtU1Y="; };
       hapax3 = { ip = "172.20.200.2";                       # Schule
                  routes = [ "172.20.0.0/24" "172.20.89.0/24" "172.20.90.0/24" ]; };
-      mkuu2  = { ip = "172.20.200.3"; };                    # Homelab, Default-Route über lango1
+      mkuu2  = { ip = "172.20.200.3";                       # Homelab-DMZ, Default-Route über lango1
+                 publicKey = "noQ3t4SwqQlOWYsRl0uIn3ZHx3GtHpQUxrhaW02xRCw="; };  # Key nur auf mkuu2
       # Site-Peer homelab Kappeln (RouterOS, Key nur auf dem Gerät). Nur VLAN10
       # darf hin, maskiert hinter .4; von hier ins Homelab nur Antworten
       # (Regeln auf rb5009). Darf zu den Peers/Schul-LANs, nicht ins Internet.

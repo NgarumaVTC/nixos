@@ -111,6 +111,9 @@ in
       tcp flags syn tcp option maxseg size set rt mtu
       iifname "wg0" ip saddr 172.20.200.100-172.20.200.127 accept
       iifname "wg0" oifname "wg0" ip saddr ${net.wg.peers.rb5009.ip} accept
+      # mkuu2: Default-Route über lango1 → Internet (Masquerade). Zu den
+      # Schul-LANs erst gezielt, wenn es gebraucht wird (Backup-Pull o. ä.).
+      iifname "wg0" oifname "enp1s0" ip saddr ${net.wg.peers.mkuu2.ip} accept
     '';
   };
   networking.nat = {

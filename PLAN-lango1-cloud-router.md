@@ -229,13 +229,14 @@ Host-Key: `secrets/hostkeys/lango1.yaml` (nur Ngaruma-Admin-Key).
       `secrets/schoenfinkel.yaml` und den sops-Key austragen; den
       keyfreq-Shipper prüfen; `ansible/inventory.yml` und bestand.org
       anpassen
-- [ ] Netz: DMZ VLAN96 auf rb5009 (Gateway, Firewall: Homelab-VLAN10 →
-      mkuu2 ja, mkuu2 → Homelab nur Antworten), Access-Port für mkuu2 am
-      hex; DHCP-Reservation (Name mkuu2)
-- [ ] NixOS + ZFS per disko (Single-Disk, GPT-Labels nach Serial-Schema
-      `H607820010_p1_esp`, `_p2_zfs`), WG-Client mit Default-Route über
-      lango1
-- [ ] Prüfen: `curl ifconfig.me` auf mkuu2 zeigt die lango1-IP, SSH aus
+- [x] Netz (2026-12-19): DMZ VLAN96 auf rb5009, mkuu2 an rb5009 ether6 im RZ
+      (Access VLAN96), fest 172.19.96.21/24, GW .1. Firewall: VLAN10 → mkuu2
+      ja, mkuu2 → Internet ja, mkuu2 → Homelab nur Antworten (geprüft).
+      DNS-Name `mkuu2` auf rb5009; sf/schoenfinkel und alte Lease entfernt.
+- [x] NixOS + ZFS per disko (2026-12-18, nixos-anywhere), 26.11 seit 2026-12-19
+- [x] WG-Client (wg-quick, Key nur auf mkuu2) mit Default-Route über lango1;
+      172.19.0.0/16 bleibt direkt über die DMZ
+- [x] Prüfen: `curl ifconfig.me` auf mkuu2 zeigt 5.222.62.146, SSH aus
       dem Homelab-LAN geht weiter
 - [ ] DNAT 80/443 auf lango1 aktivieren, 80/443 in der Hetzner-Firewall öffnen
 
