@@ -256,7 +256,10 @@ Host-Key: `secrets/hostkeys/lango1.yaml` (nur Ngaruma-Admin-Key).
   Hairpin-SNAT an (Quelle wird 172.20.200.1); intern bleibt es 172.20/16.
 
 ### Phase 5: Mail auf mkuu2
-- [ ] Antrag auf Freischaltung von Port 25/465 bei Hetzner (sobald möglich)
+- [x] Antrag auf Freischaltung von Port 25/465 gestellt (2026-12-19, Limits →
+      individuelle Anfrage; „in Überprüfung“, Antwort per Mail). Gilt pro
+      Account, also auch für pub. Port 587 ist ohnehin offen.
+- [ ] Freischaltung bestätigt
 - [ ] PTR lango1-IPv4 → `mail.ngarumavtc.org`
 - [ ] DNAT 25/465/587/993 aktivieren, Ports in der Hetzner-Firewall öffnen
 - [ ] simple-nixos-mailserver, erste Konten, Postmaster-/Abuse-Aliase
