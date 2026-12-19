@@ -222,9 +222,10 @@ Host-Key: `secrets/hostkeys/lango1.yaml` (nur Ngaruma-Admin-Key).
 ### Phase 3: mkuu2 (ex schoenfinkel) aufsetzen
 - [x] RAM geprüft (2026-12-15): 16 GiB (1× DDR4-2133 in A1_DIMM0), 4 Kerne,
       sda = TS512GMTS430S 476,9 GiB
-- [ ] Reboot-Test (der Futro-S720-Reboot-Bug darf hier nicht auftreten;
-      schoenfinkel hat am 2026-06-19 sauber rebootet)
-- [ ] BIOS: nach Stromausfall automatisch einschalten (AC Power Recovery)
+- [x] Reboot-Test (2026-12-19: Warmstart ok, nach ~55 s zurück, Tunnel steht)
+- [ ] BIOS: nach Stromausfall automatisch einschalten (AC Power Recovery) —
+      bootet bisher NICHT von selbst; hängt am Shelly homelab (mit kurt +
+      rb5009), also nie über den Shelly testen (homelab/todo.org)
 - [ ] homelab-Flake: `hosts/schoenfinkel` entfernen, Secrets
       `secrets/schoenfinkel.yaml` und den sops-Key austragen; den
       keyfreq-Shipper prüfen; `ansible/inventory.yml` und bestand.org
