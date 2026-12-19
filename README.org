@@ -17,8 +17,9 @@ common/
   ct.nix               Shared container base module
 routeros/
   hapax3.rsc           School router (MikroTik hAP ax3), RouterOS target config
-users/
+users/                 Naming scheme for logins and mail: users/README.md
   ramge/               Admin SSH keys
+  staff.csv            Admins and teachers (provision-staff.sh)
   students.csv         Student roster (bulk import via provision-students.sh)
   provision-students.sh
 #+END_EXAMPLE
