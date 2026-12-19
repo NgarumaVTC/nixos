@@ -193,6 +193,9 @@ in
   };
 
   users.users.ngaruma-www = { isSystemUser = true; group = "ngaruma-www"; };
+  # ramge schiebt /intern/-Dateien per rsync; ohne Mitgliedschaft in nginx
+  # löscht der Kernel das setgid-Bit neuer Ordner, und nginx kann nicht lesen.
+  users.users.ramge.extraGroups = [ "nginx" ];
   users.groups.ngaruma-www = { };
 
   systemd.tmpfiles.rules = [
