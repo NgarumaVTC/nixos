@@ -7,15 +7,11 @@
 # Bewusst ohne common/default.nix: dessen Paketliste (claude-code, gh, …)
 # passt nicht auf 1 GB RAM / 20 GB Platte.
 #
-# Installation (plättet die Platte!), aus dem Hetzner-Rescue-System:
-#   d=$(mktemp -d); install -d -m755 $d/etc/ssh
-#   sops -d --extract '["ssh_host_ed25519_key"]' secrets/hostkeys/lango1.yaml \
-#       > $d/etc/ssh/ssh_host_ed25519_key; chmod 600 $d/etc/ssh/ssh_host_ed25519_key
-#   sops -d --extract '["ssh_host_ed25519_key_pub"]' secrets/hostkeys/lango1.yaml \
-#       > $d/etc/ssh/ssh_host_ed25519_key.pub
-#   nix run github:nix-community/nixos-anywhere -- --flake .#lango1 \
-#       --extra-files $d --target-host root@5.222.62.146
-#   rm -rf $d
+# Installation: hosts/lango1/install-from-debian.sh (Debian 13 von Hetzner
+# wird in-place zu NixOS umgestellt). nixos-anywhere geht hier NICHT: Die
+# kexec-Initrd (~450 MB) passt nicht in 1 GB RAM (2026-12-19 aus Rescue und
+# aus Debian probiert). Deshalb auch kein ZFS/disko: ext4 auf dem sda1, den
+# Hetzners Debian-Image anlegt; Rollback über NixOS-Generationen.
 { config, lib, pkgs, modulesPath, ... }:
 
 let
@@ -24,28 +20,37 @@ in
 {
   imports = [
     (modulesPath + "/profiles/qemu-guest.nix")
-    ./disko.nix
     ../../users/ramge/nixos.nix
   ];
 
   system.stateVersion = "26.11";
 
   networking.hostName = "lango1";
-  networking.hostId = "8b9bc481";  # sha256("lango1")[:8]
 
-  # --- Boot: GRUB hybrid (BIOS über EF02, UEFI über die ESP) ---
+  # --- Platte: Layout aus Hetzners Debian-13-Image (sda1 ext4, sda14 BIOS-Boot,
+  # sda15 ESP). Hetzner bootet per UEFI über den Standardpfad EFI/BOOT.
+  fileSystems."/" = {
+    device = "/dev/disk/by-uuid/0c788ef5-e163-42a1-9564-25f7375ada23";
+    fsType = "ext4";
+  };
+  fileSystems."/boot/efi" = {
+    device = "/dev/disk/by-uuid/612F-1B5B";
+    fsType = "vfat";
+    options = [ "umask=0077" ];
+  };
+
+  # --- Boot: GRUB für UEFI (Standardpfad) und BIOS (sda14) ---
   boot.loader.grub = {
     enable = true;
+    device = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_136922691";
     efiSupport = true;
-    efiInstallAsRemovable = true;  # kein NVRAM-Eintrag nötig
-    configurationLimit = 5;        # ESP hat nur 512M
+    efiInstallAsRemovable = true;  # EFI/BOOT/BOOTX64.EFI, kein NVRAM-Eintrag
+    configurationLimit = 10;
   };
-  boot.supportedFilesystems = [ "zfs" ];
-  boot.zfs.forceImportRoot = false;
+  boot.loader.efi.efiSysMountPoint = "/boot/efi";
   boot.initrd.availableKernelModules = [ "virtio_pci" "virtio_scsi" "sd_mod" "sr_mod" ];
 
-  # --- Wenig RAM: ARC klein halten, zram als Swap ---
-  boot.kernelParams = [ "zfs.zfs_arc_max=134217728" ];  # 128 MiB
+  # --- Wenig RAM: zram als Swap ---
   zramSwap = {
     enable = true;
     memoryPercent = 50;
@@ -113,6 +118,4 @@ in
   time.timeZone = "Europe/Berlin";
   i18n.defaultLocale = "en_US.UTF-8";
   console.keyMap = "de";
-
-  services.zfs.autoScrub.enable = true;
 }

@@ -29,11 +29,10 @@
       ];
     };
 
-    # lango1: Cloud-Router (Hetzner), Installation per nixos-anywhere
+    # lango1: Cloud-Router (Hetzner), Installation per hosts/lango1/install-from-debian.sh
     nixosConfigurations.lango1 = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
-        disko.nixosModules.disko
         sops-nix.nixosModules.sops
         ./hosts/lango1/configuration.nix
       ];

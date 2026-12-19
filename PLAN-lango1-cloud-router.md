@@ -32,7 +32,7 @@ ersetzt das.
 |-----------------|--------------------------------------------------------------------|
 | Flake           | `NgarumaVTC/nixos`, Hosts `hosts/lango1/` und `hosts/mkuu2/`       |
 | lango1          | Hetzner CPX02 (1 vCPU AMD, 1 GB RAM, 20 GB), x86_64, 4,99 €/Mon    |
-| Dateisystem     | ZFS per disko auf beiden; lango1 mit ARC ≤ 128 MiB + zram          |
+| Dateisystem     | mkuu2 ZFS per disko; lango1 ext4 + zram (kein ZFS, s. unten)       |
 | mkuu2           | schoenfinkel (Futro S740), physisch, eigener Host                  |
 | VPN-Topologie   | lango1 ist eigener Hub, keine Kopplung an pub                      |
 | Homelab-Anbindung | mkuu2 wählt sich *selbst* bei lango1 ein, wapac wird nicht angefasst |
@@ -95,7 +95,7 @@ hapax3 bzw. mkuu2 älter als 15 min, geht eine Meldung an ntfy. Fällt
 mkuu2 selbst aus, kann ntfy nichts zustellen. Dafür gibt es die
 Außenüberwachung durch kurt (siehe unten).
 
-**Ressourcen**: ZFS-ARC auf 128 MiB begrenzt, zram-Swap,
+**Ressourcen**: kein ZFS, zram-Swap,
 `nix.gc` aggressiv (20 GB Platte). Gebaut wird nur lokal und dann gepusht
 (`--target-host`), auf lango1 wird nie gebaut.
 
@@ -144,8 +144,8 @@ Tokens für Publisher (lango1, mkuu1, hapax3-Skript) und den Subscriber
 
 ## Backup
 
-- **lango1**: hält keine Daten. sanoid nur für Rollback (wenige
-  Snapshots). Wiederherstellung = neu installieren aus dem Flake + sops.
+- **lango1**: hält keine Daten. Rollback über NixOS-Generationen.
+  Wiederherstellung = neu installieren aus dem Flake + sops.
 - **mkuu2**: Single-Disk, also ist das Backup Pflicht und nicht nur
   Kür. sanoid lokal, Pull per zrepl auf kaprekar (wie bei kurt). Wichtig
   sind Mail (`/var/vmail`, DKIM-Keys), ntfy-DB, ACME-Account und
@@ -158,20 +158,26 @@ kurt prüft per Timer `https://www.ngarumavtc.org` (über das Internet, also
 über lango1) und den Mailport 25. Alarm geht über die homelab-Mail, nicht
 über ntfy, weil ntfy selbst ausfallen kann.
 
-## Disk-Layout lango1 (`hosts/lango1/disko.nix`)
+## Disk-Layout und Installation lango1 (Stand 2026-12-19)
 
-Annahme war Legacy-BIOS (SeaBIOS). Das Rescue-System bootete am
-2026-12-19 aber per UEFI → Hybrid: EF02 + ESP, GRUB für beide Wege.
-Der verschlüsselte Host-Key liegt in `secrets/hostkeys/lango1.yaml`
-(nur ramge); die Installation steht im Kopf von `hosts/lango1/configuration.nix`.
+**Kein ZFS auf lango1** (Entscheidung 2026-12-19). nixos-anywhere geht auf
+1 GB RAM nicht: Die kexec-Initrd (~450 MB) passt weder aus dem Rescue noch
+aus Debian heraus. Das NixOS-ISO scheiterte an der Tastatur der
+Hetzner-Web-Konsole. lango1 hält keine Daten, ZFS brachte dort nur RAM-Last.
 
-| Partition | Größe | Typ         | Inhalt                     |
-|-----------|-------|-------------|----------------------------|
-| sda1      | 1M    | EF02        | BIOS boot (GRUB)           |
-| sda2      | 512M  | EF00 vfat   | `/boot` (ESP)              |
-| sda3      | Rest  | ZFS `zroot` | `root`, `nix`, `reserved`  |
+Layout = Hetzners Debian-13-Image: sda1 ext4 `/`, sda14 BIOS-Boot,
+sda15 ESP (`/boot/efi`). Hetzner bootet per UEFI über `EFI/BOOT`;
+GRUB ist für beide Wege installiert. Rollback über NixOS-Generationen.
 
-`zroot/reserved` 1G gegen Vollaufen. `networking.hostId` fest setzen.
+Installation/Notfall: `hosts/lango1/install-from-debian.sh`
+1. Hetzner „Rebuild“ mit Debian 13. Der Rebuild nimmt die SSH-Keys vom
+   Anlegen des Servers, nicht die aktuellen → Rescue aktivieren (mit Key),
+   `install-from-debian.sh addkey`
+2. `install-from-debian.sh prepare` (nix-bin per apt, System kopieren, GRUB)
+3. Rescue aktivieren & Reset, `install-from-debian.sh finish`
+   (Debian-Root nach /old-root, Host-Key zurück, Reboot)
+
+Host-Key: `secrets/hostkeys/lango1.yaml` (nur Ngaruma-Admin-Key).
 
 ## Phasen
 
@@ -183,16 +189,15 @@ Der verschlüsselte Host-Key liegt in `secrets/hostkeys/lango1.yaml`
 - [x] (lango1, 2026-12-19) Host-SSH-Keys für lango1 und mkuu2 lokal erzeugen → `ssh-to-age` →
       `.sops.yaml` (eigene Rules: `secrets/lango1.yaml`,
       `secrets/mkuu2.yaml`, jeweils ramge + Host)
-- [x] `hosts/lango1/`: `configuration.nix`, `disko.nix`, qemu-guest-Profil
+- [x] `hosts/lango1/`: `configuration.nix`, qemu-guest-Profil (disko.nix wieder entfernt)
 - [x] lango1 baut lokal (Closure 1,4 GiB)
-- [ ] root-Passwort-Hash in `secrets/lango1.yaml` eintragen (steht auf "!" = gesperrt)
+- [x] root-Passwort-Hash in `secrets/lango1.yaml` (Passwort in Vaultwarden)
+- [x] sops-Admin-Key: Vaultwarden „ngaruma-sops-age-key“ (alter ramge-Key war verschollen)
 
 ### Phase 1: lango1 anlegen und installieren
-- [ ] CPX02 bestellen: x86, Primary IPv4 + IPv6; prüfen, dass der Standort
-      20 TB Traffic hat (Falkenstein/Nürnberg) und nicht 0,5 TB
-- [ ] `nixos-anywhere --flake .#lango1 --extra-files <host-key-dir> root@<IP>`
-- [ ] **Plan B** bei 1 GB RAM (kexec kann knapp werden): NixOS-ISO über die
-      Hetzner-Konsole einhängen, `disko` + `nixos-install --flake` von Hand
+- [x] CPX02 läuft: Helsinki, 20 TB Traffic, 5.222.62.146 / 2a01:4f9:c014:d111::/64
+- [x] ~~nixos-anywhere~~ und ~~NixOS-ISO~~ gescheitert (s. Disk-Layout)
+- [x] Installiert per `install-from-debian.sh` (NixOS 26.11, 2026-12-19)
 - [ ] Hetzner-Konsole testen: Login als root mit Passwort
 - [ ] `rebuild-lango1.sh` analog zu `rebuild.sh`
 - [ ] DNS: `lango1.ngarumavtc.org` A/AAAA
