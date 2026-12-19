@@ -7,6 +7,28 @@
   };
   nameservers = [ "172.20.0.1" ];
 
+  # --- Cloud-Router (Hetzner CPX02 Helsinki, Projekt „Default“) ---
+  # Siehe PLAN-lango1-cloud-router.md
+  lango1 = {
+    ipv4 = "5.222.62.146";
+    ipv6 = "2a01:4f9:c014:d111::1";   # aus 2a01:4f9:c014:d111::/64, GW fe80::1
+    hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEzqBIvYnE+GrOp2Iz1PzvoKFaMn/1S/gvRabCa9vK4R root@lango1";
+  };
+
+  # --- WireGuard (Hub lango1) ---
+  # Public Keys folgen in Phase 2; Private Keys liegen in sops.
+  wg = {
+    subnet = "172.20.200.0/24";
+    port = 51820;
+    peers = {
+      lango1 = { ip = "172.20.200.1"; };                    # Hub
+      hapax3 = { ip = "172.20.200.2";                       # Schule
+                 routes = [ "172.20.0.0/24" "172.20.89.0/24" "172.20.90.0/24" ]; };
+      mkuu2  = { ip = "172.20.200.3"; };                    # Homelab, Default-Route über lango1
+      # Admin-Laptops ab .100, Admin-Handys ab .110
+    };
+  };
+
   # Die Single Source of Truth für alle Geräte
   nodes = {
     # --- INFRASTRUKTUR / HOSTS ---

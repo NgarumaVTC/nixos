@@ -1,8 +1,20 @@
 keys:
   - &ramge age1e44u5h220c68anq30kaz8g9e6xnylnwsygnpg2667c76993zf9mstfpcn4
   - &mkuu1 age1duc22405mpn8jarpc9ukkhy4l7uvs7ngkgw6u3c897mfagguceusla4m5c
+  - &lango1 age1yffczqgjc8dffk0c6dgv0tn9h7f8urd3n0nkla2x9c87l5udp4fstfnfn4
 
+# Erste passende Regel gewinnt: spezifische Regeln vor die Sammelregel.
 creation_rules:
+  # Host-Keys für die Neuinstallation (nixos-anywhere --extra-files): nur ramge
+  - path_regex: secrets/hostkeys/.*\.yaml$
+    key_groups:
+      - age:
+          - *ramge
+  - path_regex: secrets/lango1\.yaml$
+    key_groups:
+      - age:
+          - *ramge
+          - *lango1
   - path_regex: secrets/.*\.yaml$
     key_groups:
       - age:

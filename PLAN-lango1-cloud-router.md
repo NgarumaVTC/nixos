@@ -160,12 +160,15 @@ kurt prüft per Timer `https://www.ngarumavtc.org` (über das Internet, also
 
 ## Disk-Layout lango1 (`hosts/lango1/disko.nix`)
 
-Hetzner Cloud x86 bootet per Legacy-BIOS (SeaBIOS) → GRUB.
+Annahme war Legacy-BIOS (SeaBIOS). Das Rescue-System bootete am
+2026-12-19 aber per UEFI → Hybrid: EF02 + ESP, GRUB für beide Wege.
+Der verschlüsselte Host-Key liegt in `secrets/hostkeys/lango1.yaml`
+(nur ramge); die Installation steht im Kopf von `hosts/lango1/configuration.nix`.
 
 | Partition | Größe | Typ         | Inhalt                     |
 |-----------|-------|-------------|----------------------------|
 | sda1      | 1M    | EF02        | BIOS boot (GRUB)           |
-| sda2      | 512M  | ext4        | `/boot`                    |
+| sda2      | 512M  | EF00 vfat   | `/boot` (ESP)              |
 | sda3      | Rest  | ZFS `zroot` | `root`, `nix`, `reserved`  |
 
 `zroot/reserved` 1G gegen Vollaufen. `networking.hostId` fest setzen.
@@ -175,13 +178,14 @@ Hetzner Cloud x86 bootet per Legacy-BIOS (SeaBIOS) → GRUB.
 ### Phase 0: Vorbereitung (ohne Server)
 - [ ] Hetzner: Projekt „NgarumaVTC“ anlegen (getrennt von pub), SSH-Key
 - [ ] Hetzner DNS: API-Token für die Zone ngarumavtc.org → sops
-- [ ] `flake.nix`: Input `disko`, `nixosConfigurations.lango1` (+ `mkuu2`)
-- [ ] `common/network.nix`: lango1, mkuu2, `wg`-Block
-- [ ] Host-SSH-Keys für lango1 und mkuu2 lokal erzeugen → `ssh-to-age` →
+- [x] `flake.nix`: Input `disko`, `nixosConfigurations.lango1` (+ `mkuu2`)
+- [x] `common/network.nix`: lango1, mkuu2, `wg`-Block (Public Keys folgen in Phase 2)
+- [x] (lango1, 2026-12-19) Host-SSH-Keys für lango1 und mkuu2 lokal erzeugen → `ssh-to-age` →
       `.sops.yaml` (eigene Rules: `secrets/lango1.yaml`,
       `secrets/mkuu2.yaml`, jeweils ramge + Host)
-- [ ] `hosts/lango1/`: `configuration.nix`, `disko.nix`, qemu-guest-Profil
-- [ ] lango1 baut lokal
+- [x] `hosts/lango1/`: `configuration.nix`, `disko.nix`, qemu-guest-Profil
+- [x] lango1 baut lokal (Closure 1,4 GiB)
+- [ ] root-Passwort-Hash in `secrets/lango1.yaml` eintragen (steht auf "!" = gesperrt)
 
 ### Phase 1: lango1 anlegen und installieren
 - [ ] CPX02 bestellen: x86, Primary IPv4 + IPv6; prüfen, dass der Standort
