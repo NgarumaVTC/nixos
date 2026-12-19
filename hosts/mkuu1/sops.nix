@@ -14,6 +14,8 @@
         mode = "0644";
       };
       lldap_bind_password = {};
+      # Lehrkräfte (echte Namen) für users/provision-staff.sh
+      staff_csv = { sopsFile = ../../secrets/staff.yaml; };
     };
 
     # ENV-Datei mit LDAP-Passwort — NixOS' sssd-Modul nutzt envsubst,

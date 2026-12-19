@@ -105,7 +105,7 @@ Alles per IP. Beim Debuggen mit 20 Clients brutal. Mindestens
 /etc/hosts-Einträge oder ein lokaler Unbound.
 
 ** TODO [#C] CSV-Datenverlust beim Student-Import
-students.csv hat firstNames, trade ("MB", "DSCT", "CJ") und entryDate.
+students.example.csv hat firstNames, trade ("MB", "DSCT", "CJ") und entryDate.
 Davon speichert lldap aktuell nichts — nur nickName landet als firstName.
 Als lldap Custom-Attribute ergänzen.
 

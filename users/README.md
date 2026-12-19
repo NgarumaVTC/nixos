@@ -20,9 +20,24 @@ name everywhere: school server (lldap), website, mail.
 
 Students keep `student<10000 + id>` (`student10013`), see `provision-students.sh`.
 
+## Personal data
+
+This repository is public. Real names of staff or students never go into it.
+
+- **Staff** (real people): `secrets/staff.yaml`, sops-encrypted, key `staff_csv`.
+  On mkuu1 it is at `/run/secrets/staff_csv`, which `provision-staff.sh` reads by
+  default. Edit with `sops secrets/staff.yaml`.
+- **Students:** `students.example.csv` is **made up**, test data for the lab;
+  so are the photos `student10013.jpg` and `student10014.jpg` in the KaziLab
+  repository (AI-generated). Real student data is passed to
+  `provision-students.sh` as a path outside the repository.
+- `.gitignore` keeps any other `users/*.csv` out of the repository.
+- The lldap admin password comes from sops (`/run/secrets/lldap_bind_password`
+  on mkuu1), not from the scripts.
+
 ## Files
 
-- `staff.csv`: admins and teachers, `uid,username,fullname,role`; no comment
-  lines, `provision-staff.sh` reads every line except the header.
-- `students.csv`: student roster, `provision-students.sh`.
+- `provision-staff.sh`: admins and teachers from `uid,username,fullname,role`
+  (no comment lines: every line except the header becomes an account).
+- `students.example.csv`: fictional student roster, `provision-students.sh`.
 - `ramge/`: admin SSH keys.

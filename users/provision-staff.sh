@@ -3,11 +3,15 @@ set -euo pipefail
 
 # Provisioniert Admins und Teacher in lldap + ZFS.
 # CSV-Format: uid,username,fullname,role  (role ∈ admin|teacher)
+# Namensschema der Logins: users/README.md
 # Datasets unter tank/data/staff/<user>, NICHT auf homes-Pool.
 # Initial-Passwort: 16 Zufallszeichen, wird auf stdout ausgegeben.
 
 LLDAP="http://172.20.90.12:17170"
-PASS="NgarumaVTC"
+# lldap-Admin-Passwort aus sops (mkuu1: hosts/mkuu1/sops.nix), nie im Repo.
+PASS_FILE=/run/secrets/lldap_bind_password
+[ -r "$PASS_FILE" ] || { echo "$PASS_FILE fehlt oder nicht lesbar (auf mkuu1 als root laufen lassen)" >&2; exit 1; }
+PASS=$(<"$PASS_FILE")
 LDAP_URL="ldap://172.20.90.12:3890"
 LDAP_DN="dc=ngarumavtc,dc=lan"
 LDAP_ADMIN="uid=admin,ou=people,${LDAP_DN}"
@@ -15,7 +19,10 @@ GID=100
 ZFS_BASE="tank/data/staff"
 ADMIN_GROUP_ID=1
 TEACHER_GROUP_ID=5
-CSV="$(dirname "$(realpath "$0")")/staff.csv"
+# Echte Personendaten: nicht im (öffentlichen) Repo, sondern in sops
+# (secrets/staff.yaml → /run/secrets/staff_csv auf mkuu1). Anderer Pfad als 1. Argument.
+CSV="${1:-/run/secrets/staff_csv}"
+[ -r "$CSV" ] || { echo "$CSV fehlt oder nicht lesbar" >&2; exit 1; }
 
 TOKEN=$(curl -sf "${LLDAP}/auth/simple/login" \
   -H "Content-Type: application/json" \

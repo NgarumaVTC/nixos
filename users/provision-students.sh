@@ -2,14 +2,19 @@
 set -euo pipefail
 
 LLDAP="http://172.20.90.12:17170"
-PASS="NgarumaVTC"
+# lldap-Admin-Passwort aus sops (mkuu1: hosts/mkuu1/sops.nix), nie im Repo.
+PASS_FILE=/run/secrets/lldap_bind_password
+[ -r "$PASS_FILE" ] || { echo "$PASS_FILE fehlt oder nicht lesbar (auf mkuu1 als root laufen lassen)" >&2; exit 1; }
+PASS=$(<"$PASS_FILE")
 LDAP_URL="ldap://172.20.90.12:3890"
 LDAP_DN="dc=ngarumavtc,dc=lan"
 LDAP_ADMIN="uid=admin,ou=people,${LDAP_DN}"
 GID=100
 ZFS_BASE="homes"
 STUDENT_GROUP_ID=4
-CSV="$(dirname "$(realpath "$0")")/students.csv"
+# Standard: die fiktiven Testdaten im Repo. Echte Schülerdaten nie ins Repo,
+# sondern als Pfad außerhalb übergeben (1. Argument).
+CSV="${1:-$(dirname "$(realpath "$0")")/students.example.csv}"
 
 TOKEN=$(curl -sf "${LLDAP}/auth/simple/login" \
   -H "Content-Type: application/json" \

@@ -2,3 +2,7 @@ secrets/ssh_host_ed25519_key
 secrets/ssh_host_ed25519_key.pub
 result
 .claude/settings.local.json
+
+# Personendaten nie ins Repo (users/README.md)
+users/*.csv
+!users/*.example.csv

@@ -153,8 +153,8 @@ Admin-Zugänge nach Bedarf.
 |---------------------------------------------------+-----------------------------+---------|
 | =nixos/hosts/client/configuration.nix:107=        | LDAP-Read-only-Passwort     | hoch    |
 | =nixos/users/provision-*.sh= (=PASS=)             | Admin- = Schüler- = JWT-PW  | hoch    |
-| =nixos/users/students.csv=                        | Testdaten (fiktiv), nicht als solche gekennzeichnet | gering |
-| =nixos/users/staff.csv=                           | Name + Rolle (nur Axel)     | gering  |
+| =nixos/users/students.csv=                        | Testdaten (fiktiv); seit 2026-12-19 =students.example.csv=, gekennzeichnet | erledigt |
+| =nixos/users/staff.csv=                           | echte Lehrkräfte; seit 2026-12-19 in sops (=secrets/staff.yaml=), Historie enthält sie noch | erledigt |
 | =KaziLab/student10013.jpg=, =student10014.jpg=    | KI-generiert, nicht gekennzeichnet, nirgends verlinkt | gering |
 | =KaziLab/2026-04-25 ICT-Room.pdf=                 | Urheber/Inhalt prüfen       | ?       |
 | Admin-E-Mail in SSH-Key-Kommentaren               | eigene, bewusst             | –       |
@@ -177,6 +177,10 @@ bleiben.
 
 ** Maßnahmen
 *** TODO [#A] Geheimnisse rotieren (nicht nur löschen)
+Stand 2026-12-19: =provision-*.sh= lesen das Passwort aus
+=/run/secrets/lldap_bind_password=, im Skript steht es nicht mehr. Rotiert
+ist es noch nicht; es bleibt in der Git-Historie und in
+=hosts/client/configuration.nix= (Read-only-Bind) offen.
 Alle drei sind kompromittiert: lldap-Admin, Read-only-Bind, JWT-Secret.
 Danach drei getrennte sops-Secrets. Das betrifft nur die Laborumgebung,
 muss aber vor jedem Produktivbetrieb erledigt sein. Danach ist es nur
