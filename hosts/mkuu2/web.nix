@@ -81,18 +81,24 @@ let
       file poppler-utils qpdf ];
     text = ''
       cd ${mathDir}
-      if [ -d repo/.git ]; then
-        git -C repo fetch --quiet --depth 1 origin main
-        git -C repo reset --quiet --hard FETCH_HEAD
-      else
-        git clone --quiet --depth 1 https://github.com/NgarumaVTC/math repo
-      fi
-      rev=$(git -C repo rev-parse --short=12 HEAD)
+      # Das Repo und daneben learning-tools (Präambel, publish.sh); beide flach.
+      holen() {
+        if [ -d "$2/.git" ]; then
+          git -C "$2" fetch --quiet --depth 1 origin main
+          git -C "$2" reset --quiet --hard FETCH_HEAD
+        else
+          git clone --quiet --depth 1 "$1" "$2"
+        fi
+      }
+      holen https://github.com/NgarumaVTC/math repo
+      holen https://github.com/aramge/learning-tools learning-tools
+      # Neu gebaut wird, wenn sich eins der beiden geändert hat.
+      rev=$(git -C repo rev-parse --short=12 HEAD)-$(git -C learning-tools rev-parse --short=8 HEAD)
       [ "$(readlink current 2>/dev/null)" = "site-$rev" ] && exit 0
       rm -rf "site-$rev"
       # publish.sh schreibt nur nach build/www (im Repo, nicht versioniert) und
       # startet nix shell, wenn pdftotext/qpdf fehlen; die sind hier im PATH.
-      (cd repo && scripts/publish.sh site build/www)
+      (cd repo && TOOLS=${mathDir}/learning-tools ${mathDir}/learning-tools/scripts/publish.sh site build/www)
       cp -a repo/build/www "site-$rev"
       ln -sfn "site-$rev" current.tmp
       mv -T current.tmp current
