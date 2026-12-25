@@ -174,6 +174,10 @@ Besser: eigenes Dataset =zroot/staff= für Snapshots und einfachere Verwaltung.
 =/var/lib/secrets/lldap.env= wird jetzt als sops-Template generiert.
 Kein manuelles Anlegen nach Neuinstallation mehr nötig.
 
+** TODO [#B] Ansible auf mkuu1 installieren
+Wird für deklaratives Management von hapax3 benötigt (FreeBSD-Router,
+nicht NixOS). Entweder als Paket in mkuu1-Config oder als Container.
+
 ** DONE [#B] NFS crossmnt für Student-Homes
 homes-Pool-Datasets (homes/student*) waren via NFS nicht sichtbar weil
 =/home= ohne =crossmnt= exportiert wurde. Gefixt in configuration.nix.
